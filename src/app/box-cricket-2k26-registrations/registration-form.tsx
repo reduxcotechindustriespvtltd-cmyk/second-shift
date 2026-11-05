@@ -170,7 +170,7 @@ export function RegistrationForm() {
       </div>
 
       <button type="submit" className={styles.submitBtn} disabled={submitting}>
-        {submitting ? "SUBMITTING…" : "SUBMIT TEAM REGISTRATION →"}
+        {submitting ? "SENDING…" : "REQUEST A CALL BACK →"}
       </button>
 
       {error && <div className={styles.error}>{error}</div>}
