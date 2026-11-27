@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Users, Trophy, Settings, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, Users, Trophy, Medal, Settings, LogOut, Menu, X } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ const navItems = [
   { href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/dashboard/leads", label: "Leads", icon: Users },
   { href: "/admin/dashboard/registrations", label: "Box Cricket", icon: Trophy },
+  { href: "/admin/dashboard/jjf-pickleball", label: "JJF Pickleball", icon: Medal },
   { href: "/admin/dashboard/settings", label: "Settings", icon: Settings },
 ];
 

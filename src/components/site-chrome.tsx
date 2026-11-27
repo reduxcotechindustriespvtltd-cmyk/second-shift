@@ -10,7 +10,11 @@ import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { CookieConsent } from "@/components/cookie-consent";
 
 /** Routes that render their own full-page shell and opt out of the marketing chrome. */
-const BARE_ROUTES = ["/admin", "/box-cricket-2k26-registrations"];
+const BARE_ROUTES = [
+  "/admin",
+  "/box-cricket-2k26-registrations",
+  "/jaipur-jewels-foundation",
+];
 
 /** Marketing chrome (navbar, footer, cursor, intro, etc.) is skipped for /admin — it runs its own
  *  sidebar layout — and for standalone campaign pages that ship their own header/footer. */

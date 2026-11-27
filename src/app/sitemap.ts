@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { site } from "@/data/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/about", "/our-work", "/corporate", "/dashboard", "/plan-your-event", "/box-cricket-2k26-registrations"];
+  const routes = ["", "/about", "/our-work", "/corporate", "/dashboard", "/plan-your-event", "/box-cricket-2k26-registrations", "/jaipur-jewels-foundation"];
   const legalRoutes = ["/terms", "/privacy-policy", "/cookie-policy", "/refund-policy"];
 
   return [
