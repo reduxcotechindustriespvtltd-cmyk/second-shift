@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "second-shift",
+  // Matches the compatibility settings of the worker already running in
+  // production (deployed 2026-11-05) so a redeploy changes the app, not the
+  // runtime underneath it.
+  "compatibility_date": "2026-11-03",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Self-reference binding — the service name must match the worker name.
+      // See https://opennext.js.org/cloudflare/caching
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "second-shift"
+    }
+  ],
+  // Backs next/image optimisation on Cloudflare.
+  "images": {
+    "binding": "IMAGES"
+  },
+  "observability": {
+    "enabled": true
+  }
+  // No "vars" here: the only configuration this app reads is NEXT_PUBLIC_*,
+  // which Next inlines at build time from .env.local. Runtime vars would not
+  // reach the client bundle. See the Supabase env note in the project memory.
+}
