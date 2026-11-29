@@ -42,7 +42,6 @@ export async function POST(request: Request) {
   const fullName = str("fullName");
   const phone = str("phone");
   const email = str("email");
-  const teamName = str("teamName");
   const ageCategory = str("ageCategory");
   const playingCategory = str("playingCategory");
   const partnerName = str("partnerName");
@@ -51,7 +50,7 @@ export async function POST(request: Request) {
   const paymentMethod = str("paymentMethod");
   const mahjongPaymentMethod = str("mahjongPaymentMethod");
 
-  if (!fullName || !phone || !teamName) {
+  if (!fullName || !phone) {
     return NextResponse.json(
       { error: "Please fill in all required fields." },
       { status: 400 },
@@ -174,7 +173,6 @@ export async function POST(request: Request) {
     full_name: fullName,
     phone,
     email: email || null,
-    team_name: teamName,
     age_category: ageCategory,
     playing_category: playingCategory,
     partner_name: doubles ? partnerName || null : null,

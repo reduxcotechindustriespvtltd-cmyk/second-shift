@@ -205,7 +205,6 @@ export function RegistrationForm() {
         fullName: value("fullName"),
         phone: value("phone"),
         email: value("email"),
-        teamName: value("teamName"),
         ageCategory,
         playingCategory,
         partnerName: showsPartner ? value("partnerName") : "",
@@ -301,10 +300,6 @@ export function RegistrationForm() {
           <input id="email" name="email" type="email" placeholder="example@email.com" />
         </div>
 
-        <div className={styles.field}>
-          <label htmlFor="teamName">Team Name *</label>
-          <input id="teamName" name="teamName" type="text" required placeholder="Your team name" />
-        </div>
       </div>
 
       <div className={styles.sectionTitle}>

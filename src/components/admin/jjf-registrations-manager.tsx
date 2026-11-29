@@ -16,7 +16,6 @@ export type JjfRegistration = {
   full_name: string;
   phone: string;
   email: string | null;
-  team_name: string;
   age_category: string;
   playing_category: string;
   partner_name: string | null;
@@ -64,7 +63,6 @@ function downloadCsv(registrations: JjfRegistration[]) {
     "Full Name",
     "Contact Number",
     "Email",
-    "Team Name",
     "Age Category",
     "Playing Category",
     "Partner Name",
@@ -83,7 +81,6 @@ function downloadCsv(registrations: JjfRegistration[]) {
       r.full_name,
       r.phone,
       r.email,
-      r.team_name,
       ageCategoryLabel(r.age_category),
       playingCategoryLabel(r.playing_category),
       r.partner_name,
@@ -171,7 +168,6 @@ export function JjfRegistrationsManager({
       if (!q) return true;
       return (
         r.full_name.toLowerCase().includes(q) ||
-        r.team_name.toLowerCase().includes(q) ||
         (r.email ?? "").toLowerCase().includes(q) ||
         (r.partner_name ?? "").toLowerCase().includes(q) ||
         r.phone.includes(q)
@@ -220,7 +216,7 @@ export function JjfRegistrationsManager({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search player, team, partner, email or phone..."
+            placeholder="Search player, partner, email or phone..."
             className="w-full rounded-xl border border-white/15 bg-white/[0.03] py-2.5 pl-9 pr-4 text-sm text-off-white placeholder:text-off-white/30 outline-none transition-colors focus:border-volt"
           />
         </div>
@@ -306,13 +302,12 @@ export function JjfRegistrationsManager({
             No registrations match your filters.
           </div>
         ) : (
-          <table className="w-full min-w-[1260px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[1160px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 bg-white/[0.03] text-xs font-semibold uppercase tracking-wide text-off-white/50">
                 <th className="px-4 py-3">Date</th>
                 <th className="px-4 py-3">Player</th>
                 <th className="px-4 py-3">Phone</th>
-                <th className="px-4 py-3">Team</th>
                 <th className="px-4 py-3">Age</th>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Partner</th>
@@ -334,7 +329,6 @@ export function JjfRegistrationsManager({
                   </td>
                   <td className="px-4 py-3 font-medium text-off-white">{r.full_name}</td>
                   <td className="px-4 py-3">{r.phone}</td>
-                  <td className="px-4 py-3">{r.team_name}</td>
                   <td className="whitespace-nowrap px-4 py-3">
                     {ageCategoryLabel(r.age_category)}
                   </td>
@@ -438,8 +432,6 @@ export function JjfRegistrationsManager({
                   ))}
                 </select>
               </DetailRow>
-
-              <DetailRow label="Team Name">{selected.team_name}</DetailRow>
 
               <DetailRow label="Contact Number">
                 <a href={`tel:${selected.phone}`} className="text-volt hover:underline">
