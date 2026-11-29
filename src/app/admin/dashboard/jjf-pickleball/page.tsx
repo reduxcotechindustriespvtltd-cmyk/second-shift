@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { PAYMENT_BUCKET } from "@/data/jjf-pickleball";
 import {
   JjfRegistrationsManager,
   type JjfRegistration,
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+const SIGNED_URL_TTL = 60 * 60; // 1 hour — long enough to work through the list
+
 export default async function AdminJjfPickleballPage() {
   const supabase = await createClient();
 
@@ -20,7 +23,31 @@ export default async function AdminJjfPickleballPage() {
     .select("*")
     .order("created_at", { ascending: false });
 
-  const registrations = (data ?? []) as JjfRegistration[];
+  const rows = (data ?? []) as JjfRegistration[];
+
+  // Payment screenshots live in a private bucket, so mint short-lived signed
+  // URLs here rather than exposing the objects publicly.
+  const paths = [
+    ...new Set(
+      rows
+        .flatMap((r) => [r.payment_screenshot_path, r.mahjong_payment_screenshot_path])
+        .filter((p): p is string => Boolean(p)),
+    ),
+  ];
+
+  const screenshotUrls: Record<string, string> = {};
+
+  if (paths.length > 0) {
+    const { data: signed } = await supabase.storage
+      .from(PAYMENT_BUCKET)
+      .createSignedUrls(paths, SIGNED_URL_TTL);
+
+    for (const entry of signed ?? []) {
+      if (entry.path && entry.signedUrl) screenshotUrls[entry.path] = entry.signedUrl;
+    }
+  }
+
+  const mahjongCount = rows.filter((r) => r.mahjong_interested).length;
 
   return (
     <div>
@@ -28,8 +55,7 @@ export default async function AdminJjfPickleballPage() {
         JJF Pickleball Registrations
       </h1>
       <p className="mt-1 text-sm text-off-white/50">
-        {registrations.length} players registered for the Jaipur Jewels Foundation Pickleball
-        Tournament
+        {rows.length} players registered · {mahjongCount} interested in the Mahjong session
       </p>
 
       <div className="mt-6">
@@ -38,7 +64,7 @@ export default async function AdminJjfPickleballPage() {
             Could not load registrations: {error.message}
           </div>
         ) : (
-          <JjfRegistrationsManager registrations={registrations} />
+          <JjfRegistrationsManager registrations={rows} screenshotUrls={screenshotUrls} />
         )}
       </div>
     </div>

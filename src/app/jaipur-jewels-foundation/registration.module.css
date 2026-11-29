@@ -878,3 +878,309 @@
     transform: none !important;
   }
 }
+
+/* ---------- section 6: registration fees ---------- */
+
+.questionLabel {
+  margin: 26px 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.feeGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+
+.feeCard {
+  background: linear-gradient(150deg, #fffdf9, var(--cream));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px 18px;
+  text-align: center;
+  transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.feeCard:hover {
+  border-color: var(--gold);
+  transform: translateY(-3px);
+}
+
+.feeCard span {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.feeCard strong {
+  display: block;
+  margin-top: 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--maroon);
+}
+
+.feeCard em {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ---------- UPI block ---------- */
+
+.upiBlock {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) 1fr;
+  gap: 22px;
+  align-items: start;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.qrPane {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+.qrImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.qrPane p {
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--maroon);
+}
+
+.qrSide {
+  min-width: 0;
+}
+
+.upiNote {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+/* ---------- file upload ---------- */
+
+.fileInput {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  background: white;
+  border: 1px dashed #cdbba4;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background 0.2s ease;
+}
+
+.fileInput:hover {
+  border-color: var(--gold);
+}
+
+.fileInput::file-selector-button {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  background: var(--maroon);
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  margin-right: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.fileInput::file-selector-button:hover {
+  background: var(--maroon-deep);
+}
+
+.filePreview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text);
+  animation: slideDown 0.3s var(--ease) both;
+}
+
+.filePreviewImg {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.filePreview em {
+  display: block;
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.cashNote {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 18px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #6a4a2e;
+}
+
+/* ---------- section 7: mahjong ---------- */
+
+.mahjongIntro {
+  background: linear-gradient(150deg, #fdf6ee, #fbf0f3);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.mahjongIntro h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  color: var(--maroon);
+}
+
+.mahjongIntro p {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.mahjongIntro ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+  list-style: none;
+}
+
+.mahjongIntro li {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 13px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--maroon);
+}
+
+.mahjongIntro li span {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 5px;
+}
+
+.declarationLine {
+  display: block;
+}
+
+.declarationLine + .declarationLine {
+  margin-top: 7px;
+}
+
+@media (max-width: 700px) {
+  .upiBlock {
+    grid-template-columns: 1fr;
+  }
+
+  .qrPane {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  .mahjongIntro ul {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .feeGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .upiBlock,
+  .mahjongIntro {
+    padding: 18px 15px;
+  }
+}
+
+.qrPending {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-height: 190px;
+  padding: 18px 12px;
+  border: 1px dashed #cdbba4;
+  border-radius: 8px;
+  background: var(--cream);
+}
+
+.qrPending strong {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--maroon);
+}
+
+.qrPending span {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.qrPayee {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: break-word;
+}

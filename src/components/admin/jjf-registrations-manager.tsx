@@ -1,12 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, Search, Trash2, X } from "lucide-react";
+import { Download, Image as ImageIcon, Search, Trash2, X } from "lucide-react";
 import {
   AGE_CATEGORIES,
   PLAYING_CATEGORIES,
   ageCategoryLabel,
   isDoublesCategory,
+  paymentMethodLabel,
   playingCategoryLabel,
 } from "@/data/jjf-pickleball";
 
@@ -22,6 +23,13 @@ export type JjfRegistration = {
   partner_phone: string | null;
   partner_email: string | null;
   declaration: boolean;
+  payment_method: string | null;
+  payment_screenshot_path: string | null;
+  mahjong_interested: boolean;
+  mahjong_payment_method: string | null;
+  mahjong_payment_screenshot_path: string | null;
+  mahjong_cash_confirmed: boolean;
+  mahjong_declaration: boolean;
   status: "new" | "contacted" | "confirmed" | "cancelled";
   created_at: string;
 };
@@ -62,6 +70,11 @@ function downloadCsv(registrations: JjfRegistration[]) {
     "Partner Name",
     "Partner Phone",
     "Partner Email",
+    "Payment Method",
+    "Payment Screenshot",
+    "Mahjong Interested",
+    "Mahjong Payment",
+    "Mahjong Screenshot",
     "Status",
   ];
   const rows = registrations.map((r) =>
@@ -76,6 +89,11 @@ function downloadCsv(registrations: JjfRegistration[]) {
       r.partner_name,
       r.partner_phone,
       r.partner_email,
+      paymentMethodLabel(r.payment_method),
+      r.payment_screenshot_path ? "Yes" : "No",
+      r.mahjong_interested ? "Yes" : "No",
+      r.mahjong_interested ? paymentMethodLabel(r.mahjong_payment_method) : "—",
+      r.mahjong_payment_screenshot_path ? "Yes" : "No",
       r.status,
     ]
       .map(toCsvValue)
@@ -91,6 +109,30 @@ function downloadCsv(registrations: JjfRegistration[]) {
   URL.revokeObjectURL(url);
 }
 
+/** Signed URLs expire; if one is missing the row is still shown, just without
+ *  a working link, rather than rendering a dead anchor. */
+function ScreenshotLink({ url, label }: { url: string | undefined; label: string }) {
+  if (!url) {
+    return (
+      <p className="mt-1 text-xs text-off-white/40">
+        Screenshot uploaded — reload the page to refresh the link.
+      </p>
+    );
+  }
+
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-2 inline-flex items-center gap-1.5 text-volt hover:underline"
+    >
+      <ImageIcon className="h-4 w-4" />
+      {label}
+    </a>
+  );
+}
+
 function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
@@ -102,14 +144,19 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
 
 export function JjfRegistrationsManager({
   registrations: initialRegistrations,
+  screenshotUrls,
 }: {
   registrations: JjfRegistration[];
+  /** Signed, time-limited URLs keyed by storage path — minted server-side
+   *  because the payment screenshots live in a private bucket. */
+  screenshotUrls: Record<string, string>;
 }) {
   const [registrations, setRegistrations] = useState(initialRegistrations);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | JjfRegistration["status"]>("all");
   const [ageFilter, setAgeFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [mahjongFilter, setMahjongFilter] = useState("all");
   const [selected, setSelected] = useState<JjfRegistration | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
 
@@ -119,6 +166,8 @@ export function JjfRegistrationsManager({
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
       if (ageFilter !== "all" && r.age_category !== ageFilter) return false;
       if (categoryFilter !== "all" && r.playing_category !== categoryFilter) return false;
+      if (mahjongFilter === "yes" && !r.mahjong_interested) return false;
+      if (mahjongFilter === "no" && r.mahjong_interested) return false;
       if (!q) return true;
       return (
         r.full_name.toLowerCase().includes(q) ||
@@ -128,7 +177,7 @@ export function JjfRegistrationsManager({
         r.phone.includes(q)
       );
     });
-  }, [registrations, query, statusFilter, ageFilter, categoryFilter]);
+  }, [registrations, query, statusFilter, ageFilter, categoryFilter, mahjongFilter]);
 
   const updateStatus = async (id: string, status: JjfRegistration["status"]) => {
     setPendingId(id);
@@ -207,6 +256,22 @@ export function JjfRegistrationsManager({
         </select>
 
         <select
+          value={mahjongFilter}
+          onChange={(e) => setMahjongFilter(e.target.value)}
+          className={selectClass}
+        >
+          <option value="all" className="bg-jet">
+            Mahjong: all
+          </option>
+          <option value="yes" className="bg-jet">
+            Mahjong: interested
+          </option>
+          <option value="no" className="bg-jet">
+            Mahjong: not interested
+          </option>
+        </select>
+
+        <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
           className={selectClass}
@@ -241,7 +306,7 @@ export function JjfRegistrationsManager({
             No registrations match your filters.
           </div>
         ) : (
-          <table className="w-full min-w-[1040px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[1260px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 bg-white/[0.03] text-xs font-semibold uppercase tracking-wide text-off-white/50">
                 <th className="px-4 py-3">Date</th>
@@ -251,6 +316,8 @@ export function JjfRegistrationsManager({
                 <th className="px-4 py-3">Age</th>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Partner</th>
+                <th className="px-4 py-3">Payment</th>
+                <th className="px-4 py-3">Mahjong</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3" />
               </tr>
@@ -276,6 +343,21 @@ export function JjfRegistrationsManager({
                   </td>
                   <td className="px-4 py-3 text-off-white/60">
                     {isDoublesCategory(r.playing_category) ? r.partner_name || "—" : "—"}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    {paymentMethodLabel(r.payment_method)}
+                    {r.payment_screenshot_path && (
+                      <span className="ml-1.5 text-xs text-volt">●</span>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    {r.mahjong_interested ? (
+                      <span className="rounded-full bg-volt/10 px-2 py-0.5 text-xs font-semibold text-volt">
+                        {paymentMethodLabel(r.mahjong_payment_method)}
+                      </span>
+                    ) : (
+                      <span className="text-off-white/30">—</span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <select
@@ -412,6 +494,50 @@ export function JjfRegistrationsManager({
               <DetailRow label="Declaration">
                 {selected.declaration ? "Accepted" : "Not accepted"}
               </DetailRow>
+
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-off-white/40">
+                  Registration Fee Payment
+                </p>
+                <p className="mt-2 text-off-white/80">
+                  {paymentMethodLabel(selected.payment_method)}
+                </p>
+                {selected.payment_screenshot_path ? (
+                  <ScreenshotLink
+                    url={screenshotUrls[selected.payment_screenshot_path]}
+                    label="View payment screenshot"
+                  />
+                ) : selected.payment_method === "cash" ? (
+                  <p className="mt-1 text-xs text-off-white/40">
+                    To be collected in cash.
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-off-white/40">
+                  Mahjong Session
+                </p>
+                {selected.mahjong_interested ? (
+                  <>
+                    <p className="mt-2 text-off-white/80">
+                      Interested · {paymentMethodLabel(selected.mahjong_payment_method)}
+                    </p>
+                    {selected.mahjong_payment_screenshot_path ? (
+                      <ScreenshotLink
+                        url={screenshotUrls[selected.mahjong_payment_screenshot_path]}
+                        label="View Mahjong payment screenshot"
+                      />
+                    ) : selected.mahjong_cash_confirmed ? (
+                      <p className="mt-1 text-xs text-off-white/40">
+                        Confirmed they will pay in cash.
+                      </p>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="mt-2 text-off-white/50">Not interested</p>
+                )}
+              </div>
             </div>
 
             <button
