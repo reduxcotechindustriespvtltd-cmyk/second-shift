@@ -3,8 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import {
   AGE_CATEGORY_VALUES,
   PAYMENT_METHOD_VALUES,
-  PLAYING_CATEGORY_VALUES,
-  isDoublesCategory,
+  RESIDENCE_AREA_VALUES,
+  SKILL_LEVEL_VALUES,
 } from "@/data/jjf-pickleball";
 
 const supabase = createClient(
@@ -43,10 +43,8 @@ export async function POST(request: Request) {
   const phone = str("phone");
   const email = str("email");
   const ageCategory = str("ageCategory");
-  const playingCategory = str("playingCategory");
-  const partnerName = str("partnerName");
-  const partnerPhone = str("partnerPhone");
-  const partnerEmail = str("partnerEmail");
+  const skillLevel = str("skillLevel");
+  const residenceArea = str("residenceArea");
   const paymentMethod = str("paymentMethod");
   const mahjongPaymentMethod = str("mahjongPaymentMethod");
 
@@ -75,23 +73,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Please select your age category." }, { status: 400 });
   }
 
-  if (!PLAYING_CATEGORY_VALUES.includes(playingCategory)) {
+  if (!SKILL_LEVEL_VALUES.includes(skillLevel)) {
     return NextResponse.json(
-      { error: "Please select your playing category." },
+      { error: "Please select your level of playing pickleball." },
       { status: 400 },
     );
   }
 
-  if (partnerPhone && !isValidPhone(partnerPhone)) {
+  if (!RESIDENCE_AREA_VALUES.includes(residenceArea)) {
     return NextResponse.json(
-      { error: "Please enter a valid 10-digit partner contact number." },
-      { status: 400 },
-    );
-  }
-
-  if (partnerEmail && !isValidEmail(partnerEmail)) {
-    return NextResponse.json(
-      { error: "Please enter a valid partner email address." },
+      { error: "Please select your area of residence." },
       { status: 400 },
     );
   }
@@ -163,9 +154,6 @@ export async function POST(request: Request) {
     }
   }
 
-  // Partner details only belong to doubles entries — drop anything a player
-  // typed before switching back to a singles category.
-  const doubles = isDoublesCategory(playingCategory);
   const upi = paymentMethod === "upi";
   const mahjongUpi = mahjongInterested && mahjongPaymentMethod === "upi";
 
@@ -174,10 +162,8 @@ export async function POST(request: Request) {
     phone,
     email: email || null,
     age_category: ageCategory,
-    playing_category: playingCategory,
-    partner_name: doubles ? partnerName || null : null,
-    partner_phone: doubles ? partnerPhone || null : null,
-    partner_email: doubles ? partnerEmail || null : null,
+    skill_level: skillLevel,
+    residence_area: residenceArea,
     declaration: true,
     payment_method: paymentMethod,
     payment_screenshot_path: upi ? paymentScreenshotPath : null,

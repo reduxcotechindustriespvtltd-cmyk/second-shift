@@ -4,11 +4,13 @@ import { useMemo, useState } from "react";
 import { Download, Image as ImageIcon, Search, Trash2, X } from "lucide-react";
 import {
   AGE_CATEGORIES,
-  PLAYING_CATEGORIES,
+  RESIDENCE_AREAS,
+  SKILL_LEVELS,
   ageCategoryLabel,
-  isDoublesCategory,
   paymentMethodLabel,
   playingCategoryLabel,
+  residenceAreaLabel,
+  skillLevelLabel,
 } from "@/data/jjf-pickleball";
 
 export type JjfRegistration = {
@@ -17,7 +19,9 @@ export type JjfRegistration = {
   phone: string;
   email: string | null;
   age_category: string;
-  playing_category: string;
+  playing_category: string | null;
+  skill_level: string | null;
+  residence_area: string | null;
   partner_name: string | null;
   partner_phone: string | null;
   partner_email: string | null;
@@ -64,7 +68,8 @@ function downloadCsv(registrations: JjfRegistration[]) {
     "Contact Number",
     "Email",
     "Age Category",
-    "Playing Category",
+    "Skill Level",
+    "Area of Residence",
     "Partner Name",
     "Partner Phone",
     "Partner Email",
@@ -82,7 +87,8 @@ function downloadCsv(registrations: JjfRegistration[]) {
       r.phone,
       r.email,
       ageCategoryLabel(r.age_category),
-      playingCategoryLabel(r.playing_category),
+      skillLevelLabel(r.skill_level),
+      residenceAreaLabel(r.residence_area),
       r.partner_name,
       r.partner_phone,
       r.partner_email,
@@ -152,7 +158,8 @@ export function JjfRegistrationsManager({
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | JjfRegistration["status"]>("all");
   const [ageFilter, setAgeFilter] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [skillFilter, setSkillFilter] = useState("all");
+  const [areaFilter, setAreaFilter] = useState("all");
   const [mahjongFilter, setMahjongFilter] = useState("all");
   const [selected, setSelected] = useState<JjfRegistration | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -162,7 +169,8 @@ export function JjfRegistrationsManager({
     return registrations.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
       if (ageFilter !== "all" && r.age_category !== ageFilter) return false;
-      if (categoryFilter !== "all" && r.playing_category !== categoryFilter) return false;
+      if (skillFilter !== "all" && r.skill_level !== skillFilter) return false;
+      if (areaFilter !== "all" && r.residence_area !== areaFilter) return false;
       if (mahjongFilter === "yes" && !r.mahjong_interested) return false;
       if (mahjongFilter === "no" && r.mahjong_interested) return false;
       if (!q) return true;
@@ -173,7 +181,7 @@ export function JjfRegistrationsManager({
         r.phone.includes(q)
       );
     });
-  }, [registrations, query, statusFilter, ageFilter, categoryFilter, mahjongFilter]);
+  }, [registrations, query, statusFilter, ageFilter, skillFilter, areaFilter, mahjongFilter]);
 
   const updateStatus = async (id: string, status: JjfRegistration["status"]) => {
     setPendingId(id);
@@ -237,14 +245,29 @@ export function JjfRegistrationsManager({
         </select>
 
         <select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
+          value={skillFilter}
+          onChange={(e) => setSkillFilter(e.target.value)}
           className={selectClass}
         >
           <option value="all" className="bg-jet">
-            All categories
+            All levels
           </option>
-          {PLAYING_CATEGORIES.map((c) => (
+          {SKILL_LEVELS.map((c) => (
+            <option key={c.value} value={c.value} className="bg-jet">
+              {c.label}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={areaFilter}
+          onChange={(e) => setAreaFilter(e.target.value)}
+          className={selectClass}
+        >
+          <option value="all" className="bg-jet">
+            All areas
+          </option>
+          {RESIDENCE_AREAS.map((c) => (
             <option key={c.value} value={c.value} className="bg-jet">
               {c.label}
             </option>
@@ -302,15 +325,15 @@ export function JjfRegistrationsManager({
             No registrations match your filters.
           </div>
         ) : (
-          <table className="w-full min-w-[1160px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[1240px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 bg-white/[0.03] text-xs font-semibold uppercase tracking-wide text-off-white/50">
                 <th className="px-4 py-3">Date</th>
                 <th className="px-4 py-3">Player</th>
                 <th className="px-4 py-3">Phone</th>
                 <th className="px-4 py-3">Age</th>
-                <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Partner</th>
+                <th className="px-4 py-3">Level</th>
+                <th className="px-4 py-3">Area</th>
                 <th className="px-4 py-3">Payment</th>
                 <th className="px-4 py-3">Mahjong</th>
                 <th className="px-4 py-3">Status</th>
@@ -333,10 +356,10 @@ export function JjfRegistrationsManager({
                     {ageCategoryLabel(r.age_category)}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">
-                    {playingCategoryLabel(r.playing_category)}
+                    {skillLevelLabel(r.skill_level)}
                   </td>
-                  <td className="px-4 py-3 text-off-white/60">
-                    {isDoublesCategory(r.playing_category) ? r.partner_name || "—" : "—"}
+                  <td className="whitespace-nowrap px-4 py-3">
+                    {residenceAreaLabel(r.residence_area)}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">
                     {paymentMethodLabel(r.payment_method)}
@@ -454,30 +477,33 @@ export function JjfRegistrationsManager({
 
               <DetailRow label="Age Category">{ageCategoryLabel(selected.age_category)}</DetailRow>
 
-              <DetailRow label="Playing Category">
-                {playingCategoryLabel(selected.playing_category)}
+              <DetailRow label="Level of Playing">
+                {skillLevelLabel(selected.skill_level)}
               </DetailRow>
 
-              {isDoublesCategory(selected.playing_category) && (
+              <DetailRow label="Area of Residence">
+                {residenceAreaLabel(selected.residence_area)}
+              </DetailRow>
+
+              {(selected.playing_category || selected.partner_name) && (
                 <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
                   <p className="text-xs font-semibold uppercase tracking-wide text-off-white/40">
-                    Doubles Partner
+                    Legacy entry details
                   </p>
-                  <p className="mt-2 text-off-white/80">{selected.partner_name || "Not provided"}</p>
+                  {selected.playing_category && (
+                    <p className="mt-2 text-off-white/80">
+                      {playingCategoryLabel(selected.playing_category)}
+                    </p>
+                  )}
+                  {selected.partner_name && (
+                    <p className="mt-1 text-off-white/60">Partner: {selected.partner_name}</p>
+                  )}
                   {selected.partner_phone && (
                     <a
                       href={`tel:${selected.partner_phone}`}
                       className="mt-1 block text-volt hover:underline"
                     >
                       {selected.partner_phone}
-                    </a>
-                  )}
-                  {selected.partner_email && (
-                    <a
-                      href={`mailto:${selected.partner_email}`}
-                      className="mt-1 block break-all text-volt hover:underline"
-                    >
-                      {selected.partner_email}
                     </a>
                   )}
                 </div>

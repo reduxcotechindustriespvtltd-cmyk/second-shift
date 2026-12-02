@@ -3,16 +3,23 @@
  *  the stored values and their labels can never drift apart. */
 
 export const AGE_CATEGORIES = [
-  { value: "above_30", label: "Above 30 Years" },
-  { value: "below_30", label: "Below 30 Years" },
+  { value: "age_14_35", label: "14 – 35 Years" },
+  { value: "age_35_plus", label: "35 Years and Above" },
 ] as const;
 
-export const PLAYING_CATEGORIES = [
-  { value: "mens_singles", label: "Men's Singles", doubles: false },
-  { value: "mens_doubles", label: "Men's Doubles", doubles: true },
-  { value: "womens_singles", label: "Women's Singles", doubles: false },
-  { value: "womens_doubles", label: "Women's Doubles", doubles: true },
-  { value: "mixed_doubles", label: "Mixed Doubles", doubles: true },
+/** Replaced the old singles/doubles playing categories — entries are now
+ *  graded by how much the player actually plays. */
+export const SKILL_LEVELS = [
+  { value: "beginner", label: "Beginner", note: "Played 2–3 times" },
+  { value: "intermediate", label: "Intermediate", note: "I play once or twice every month" },
+  { value: "pro", label: "Pro", note: "I play regularly" },
+] as const;
+
+export const RESIDENCE_AREAS = [
+  { value: "malviya_nagar", label: "Malviya Nagar" },
+  { value: "shyam_nagar", label: "Shyam Nagar" },
+  { value: "vidyadhar_nagar", label: "Vidyadhar Nagar" },
+  { value: "raja_park", label: "Raja Park" },
 ] as const;
 
 export const PAYMENT_METHODS = [
@@ -27,12 +34,17 @@ export const REGISTRATION_FEES = [
 ] as const;
 
 /** The Mahjong session is a separate, optional value-addition activity that
- *  shares this form — women only, flat fee, its own payment and declaration. */
+ *  shares this form — women only, flat fee, its own payment and declaration.
+ *  It runs across two days: a learning session then a playing session. */
 export const MAHJONG = {
-  date: "27th December 2026",
+  dates: "26th & 27th December 2026",
   fee: "₹500",
   feeNote: "per person",
   participation: "Females Only",
+  sessions: [
+    { name: "Learning Session", date: "26th December 2026", duration: "2 hours" },
+    { name: "Playing Session", date: "27th December 2026", duration: "4 hours" },
+  ],
 } as const;
 
 export const MAHJONG_DECLARATIONS = [
@@ -57,41 +69,57 @@ export const PAYMENT_PAYEE = "Mohammad Rais · 9887884537@ibl";
 export const PAYMENT_BUCKET = "jjf-payments";
 
 export type AgeCategory = (typeof AGE_CATEGORIES)[number]["value"];
-export type PlayingCategory = (typeof PLAYING_CATEGORIES)[number]["value"];
+export type SkillLevel = (typeof SKILL_LEVELS)[number]["value"];
+export type ResidenceArea = (typeof RESIDENCE_AREAS)[number]["value"];
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]["value"];
 
+export const AGE_CATEGORY_VALUES: readonly string[] = AGE_CATEGORIES.map((c) => c.value);
+export const SKILL_LEVEL_VALUES: readonly string[] = SKILL_LEVELS.map((c) => c.value);
+export const RESIDENCE_AREA_VALUES: readonly string[] = RESIDENCE_AREAS.map((c) => c.value);
 export const PAYMENT_METHOD_VALUES: readonly string[] = PAYMENT_METHODS.map((m) => m.value);
 
+const AGE_LABELS = new Map<string, string>(AGE_CATEGORIES.map((c) => [c.value, c.label]));
+const SKILL_LABELS = new Map<string, string>(SKILL_LEVELS.map((c) => [c.value, c.label]));
+const RESIDENCE_LABELS = new Map<string, string>(
+  RESIDENCE_AREAS.map((c) => [c.value, c.label]),
+);
 const PAYMENT_LABELS = new Map<string, string>([
   ["upi", "UPI"],
   ["cash", "Cash"],
 ]);
 
+/** Rows registered before the categories were reworked still carry the old
+ *  values, so keep rendering them rather than showing a raw slug. */
+const LEGACY_LABELS = new Map<string, string>([
+  ["below_30", "Below 30 Years (legacy)"],
+  ["above_30", "Above 30 Years (legacy)"],
+  ["mens_singles", "Men's Singles (legacy)"],
+  ["mens_doubles", "Men's Doubles (legacy)"],
+  ["womens_singles", "Women's Singles (legacy)"],
+  ["womens_doubles", "Women's Doubles (legacy)"],
+  ["mixed_doubles", "Mixed Doubles (legacy)"],
+]);
+
+export function ageCategoryLabel(value: string | null) {
+  if (!value) return "—";
+  return AGE_LABELS.get(value) ?? LEGACY_LABELS.get(value) ?? value;
+}
+
+export function skillLevelLabel(value: string | null) {
+  if (!value) return "—";
+  return SKILL_LABELS.get(value) ?? value;
+}
+
+export function residenceAreaLabel(value: string | null) {
+  if (!value) return "—";
+  return RESIDENCE_LABELS.get(value) ?? value;
+}
+
+export function playingCategoryLabel(value: string | null) {
+  if (!value) return "—";
+  return LEGACY_LABELS.get(value) ?? value;
+}
+
 export function paymentMethodLabel(value: string | null) {
   return value ? (PAYMENT_LABELS.get(value) ?? value) : "—";
-}
-
-export const AGE_CATEGORY_VALUES: readonly string[] = AGE_CATEGORIES.map((c) => c.value);
-export const PLAYING_CATEGORY_VALUES: readonly string[] = PLAYING_CATEGORIES.map(
-  (c) => c.value,
-);
-
-const AGE_LABELS = new Map<string, string>(AGE_CATEGORIES.map((c) => [c.value, c.label]));
-const PLAYING_LABELS = new Map<string, string>(
-  PLAYING_CATEGORIES.map((c) => [c.value, c.label]),
-);
-const DOUBLES = new Set<string>(
-  PLAYING_CATEGORIES.filter((c) => c.doubles).map((c) => c.value),
-);
-
-export function ageCategoryLabel(value: string) {
-  return AGE_LABELS.get(value) ?? value;
-}
-
-export function playingCategoryLabel(value: string) {
-  return PLAYING_LABELS.get(value) ?? value;
-}
-
-export function isDoublesCategory(value: string) {
-  return DOUBLES.has(value);
 }

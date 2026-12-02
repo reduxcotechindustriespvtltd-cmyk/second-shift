@@ -10,9 +10,9 @@ import {
   PAYMENT_QR_IMAGE,
   PAYMENT_PAYEE,
   PAYMENT_METHODS,
-  PLAYING_CATEGORIES,
+  SKILL_LEVELS,
+  RESIDENCE_AREAS,
   REGISTRATION_FEES,
-  isDoublesCategory,
 } from "@/data/jjf-pickleball";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./registration.module.css";
@@ -148,7 +148,8 @@ function UpiBlock({
 
 export function RegistrationForm() {
   const [ageCategory, setAgeCategory] = useState("");
-  const [playingCategory, setPlayingCategory] = useState("");
+  const [skillLevel, setSkillLevel] = useState("");
+  const [residenceArea, setResidenceArea] = useState("");
   const [declaration, setDeclaration] = useState(false);
 
   // Section 6 — tournament fee
@@ -166,9 +167,6 @@ export function RegistrationForm() {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const showsPartner = isDoublesCategory(playingCategory);
-  // Keep the visible numbering contiguous when the partner block is hidden.
-  const base = showsPartner ? 4 : 3;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -206,10 +204,8 @@ export function RegistrationForm() {
         phone: value("phone"),
         email: value("email"),
         ageCategory,
-        playingCategory,
-        partnerName: showsPartner ? value("partnerName") : "",
-        partnerPhone: showsPartner ? value("partnerPhone") : "",
-        partnerEmail: showsPartner ? value("partnerEmail") : "",
+        skillLevel,
+        residenceArea,
         declaration,
         paymentMethod,
         paymentScreenshotPath,
@@ -330,23 +326,54 @@ export function RegistrationForm() {
 
       <div className={styles.sectionTitle}>
         <span className={styles.sectionNumber}>3</span>
-        Playing Category
+        Your Level of Playing Pickleball
       </div>
 
       <p className={styles.sectionHint}>Choose only one option.</p>
 
       <div className={`${styles.options} ${styles.optionsThree}`}>
-        {PLAYING_CATEGORIES.map((option) => (
+        {SKILL_LEVELS.map((option) => (
           <label
             key={option.value}
-            className={`${styles.option} ${playingCategory === option.value ? styles.optionActive : ""}`}
+            className={`${styles.option} ${skillLevel === option.value ? styles.optionActive : ""}`}
           >
             <input
               type="radio"
-              name="playingCategory"
+              name="skillLevel"
               value={option.value}
-              checked={playingCategory === option.value}
-              onChange={() => setPlayingCategory(option.value)}
+              checked={skillLevel === option.value}
+              onChange={() => setSkillLevel(option.value)}
+              required
+            />
+            <span>
+              {option.label}
+              <em className={styles.optionNote}>{option.note}</em>
+            </span>
+          </label>
+        ))}
+      </div>
+
+      <div className={styles.sectionTitle}>
+        <span className={styles.sectionNumber}>4</span>
+        Area of Residence
+      </div>
+
+      <p className={styles.sectionHint}>
+        State the area of residence closest to these locations.
+      </p>
+
+      <div className={`${styles.options} ${styles.optionsTwo}`}>
+        {RESIDENCE_AREAS.map((option) => (
+          <label
+            key={option.value}
+            className={`${styles.option} ${residenceArea === option.value ? styles.optionActive : ""}`}
+          >
+            <input
+              type="radio"
+              name="residenceArea"
+              value={option.value}
+              checked={residenceArea === option.value}
+              onChange={() => setResidenceArea(option.value)}
               required
             />
             {option.label}
@@ -354,64 +381,8 @@ export function RegistrationForm() {
         ))}
       </div>
 
-      {showsPartner && (
-        <div className={styles.partnerSection}>
-          <div className={styles.sectionTitle}>
-            <span className={styles.sectionNumber}>4</span>
-            Doubles Partner Details
-          </div>
-
-          <p className={styles.sectionHint}>
-            Please fill this in if your partner is already confirmed. You can leave it blank and
-            share these details with us later.
-          </p>
-
-          <div className={styles.grid}>
-            <div className={styles.field}>
-              <label htmlFor="partnerName">
-                Partner&apos;s Full Name <span className={styles.optional}>(optional)</span>
-              </label>
-              <input
-                id="partnerName"
-                name="partnerName"
-                type="text"
-                placeholder="Partner's full name"
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="partnerPhone">
-                Partner&apos;s Contact Number <span className={styles.optional}>(optional)</span>
-              </label>
-              <input
-                id="partnerPhone"
-                name="partnerPhone"
-                type="tel"
-                inputMode="numeric"
-                pattern="[6-9][0-9]{9}"
-                maxLength={10}
-                placeholder="10-digit mobile number"
-                title="Enter a valid 10-digit Indian mobile number"
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="partnerEmail">
-                Partner&apos;s Email Address <span className={styles.optional}>(optional)</span>
-              </label>
-              <input
-                id="partnerEmail"
-                name="partnerEmail"
-                type="email"
-                placeholder="example@email.com"
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
       <div className={styles.sectionTitle}>
-        <span className={styles.sectionNumber}>{base + 1}</span>
+        <span className={styles.sectionNumber}>5</span>
         Confirmation
       </div>
 
@@ -424,13 +395,13 @@ export function RegistrationForm() {
           required
         />
         I confirm that the information provided above is accurate and I have selected the correct
-        age and playing category.
+        age category and playing level.
       </label>
 
       {/* ---------- Section 6 — Registration Fees ---------- */}
 
       <div className={styles.sectionTitle}>
-        <span className={styles.sectionNumber}>{base + 2}</span>
+        <span className={styles.sectionNumber}>6</span>
         Registration Fees
       </div>
 
@@ -491,7 +462,7 @@ export function RegistrationForm() {
       {/* ---------- Section 7 — Mahjong Session ---------- */}
 
       <div className={styles.sectionTitle}>
-        <span className={styles.sectionNumber}>{base + 3}</span>
+        <span className={styles.sectionNumber}>7</span>
         Mahjong Session
       </div>
 
@@ -502,10 +473,13 @@ export function RegistrationForm() {
           we&apos;d love to have you be a part of this session.
         </p>
         <ul>
-          <li>
-            <span>Date</span>
-            {MAHJONG.date}
-          </li>
+          {MAHJONG.sessions.map((session) => (
+            <li key={session.name}>
+              <span>{session.name}</span>
+              {session.date}
+              <em className={styles.mahjongDuration}>{session.duration}</em>
+            </li>
+          ))}
           <li>
             <span>Entry Fee</span>
             {MAHJONG.fee} {MAHJONG.feeNote}
@@ -518,7 +492,7 @@ export function RegistrationForm() {
       </div>
 
       <p className={styles.questionLabel}>
-        Are you interested in being a part of the Mahjong session on {MAHJONG.date}? *
+        Are you interested in being a part of the Mahjong session on {MAHJONG.dates}? *
       </p>
 
       <div className={`${styles.options} ${styles.optionsTwo}`}>
