@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import {
   AGE_CATEGORY_VALUES,
-  PAYMENT_METHOD_VALUES,
   RESIDENCE_AREA_VALUES,
   SKILL_LEVEL_VALUES,
 } from "@/data/jjf-pickleball";
@@ -45,8 +44,6 @@ export async function POST(request: Request) {
   const ageCategory = str("ageCategory");
   const skillLevel = str("skillLevel");
   const residenceArea = str("residenceArea");
-  const paymentMethod = str("paymentMethod");
-  const mahjongPaymentMethod = str("mahjongPaymentMethod");
 
   if (!fullName || !phone) {
     return NextResponse.json(
@@ -95,17 +92,11 @@ export async function POST(request: Request) {
   }
 
   // --- Section 6: tournament fee ---
-
-  if (!PAYMENT_METHOD_VALUES.includes(paymentMethod)) {
-    return NextResponse.json(
-      { error: "Please choose how you will pay the registration fee." },
-      { status: 400 },
-    );
-  }
+  // UPI is the only accepted method, so proof of payment is always required.
 
   const paymentScreenshotPath = cleanScreenshotPath(body.paymentScreenshotPath, "tournament");
 
-  if (paymentMethod === "upi" && !paymentScreenshotPath) {
+  if (!paymentScreenshotPath) {
     return NextResponse.json(
       { error: "Please upload a screenshot of your UPI payment." },
       { status: 400 },
@@ -125,23 +116,9 @@ export async function POST(request: Request) {
   }
 
   if (mahjongInterested) {
-    if (!PAYMENT_METHOD_VALUES.includes(mahjongPaymentMethod)) {
-      return NextResponse.json(
-        { error: "Please choose how you will pay the Mahjong session fee." },
-        { status: 400 },
-      );
-    }
-
-    if (mahjongPaymentMethod === "upi" && !mahjongScreenshotPath) {
+    if (!mahjongScreenshotPath) {
       return NextResponse.json(
         { error: "Please upload a screenshot of your Mahjong UPI payment." },
-        { status: 400 },
-      );
-    }
-
-    if (mahjongPaymentMethod === "cash" && body.mahjongCashConfirmed !== true) {
-      return NextResponse.json(
-        { error: "Please confirm that you will pay the Mahjong fee in cash." },
         { status: 400 },
       );
     }
@@ -154,8 +131,6 @@ export async function POST(request: Request) {
     }
   }
 
-  const upi = paymentMethod === "upi";
-  const mahjongUpi = mahjongInterested && mahjongPaymentMethod === "upi";
 
   const { error } = await supabase.from("jjf_pickleball_registrations").insert({
     full_name: fullName,
@@ -165,13 +140,12 @@ export async function POST(request: Request) {
     skill_level: skillLevel,
     residence_area: residenceArea,
     declaration: true,
-    payment_method: paymentMethod,
-    payment_screenshot_path: upi ? paymentScreenshotPath : null,
+    payment_method: "upi",
+    payment_screenshot_path: paymentScreenshotPath,
     mahjong_interested: mahjongInterested,
-    mahjong_payment_method: mahjongInterested ? mahjongPaymentMethod : null,
-    mahjong_payment_screenshot_path: mahjongUpi ? mahjongScreenshotPath : null,
-    mahjong_cash_confirmed:
-      mahjongInterested && mahjongPaymentMethod === "cash" && body.mahjongCashConfirmed === true,
+    mahjong_payment_method: mahjongInterested ? "upi" : null,
+    mahjong_payment_screenshot_path: mahjongInterested ? mahjongScreenshotPath : null,
+    mahjong_cash_confirmed: false,
     mahjong_declaration: mahjongInterested,
   });
 

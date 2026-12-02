@@ -9,7 +9,6 @@ import {
   PAYMENT_BUCKET,
   PAYMENT_QR_IMAGE,
   PAYMENT_PAYEE,
-  PAYMENT_METHODS,
   SKILL_LEVELS,
   RESIDENCE_AREAS,
   REGISTRATION_FEE,
@@ -124,7 +123,7 @@ function UpiBlock({
           <div className={styles.qrPending}>
             <strong>Payment QR coming soon</strong>
             <span>
-              Please contact the organisers for payment details, or choose cash instead.
+              Please contact the organisers for payment details before registering.
             </span>
           </div>
         )}
@@ -152,15 +151,13 @@ export function RegistrationForm() {
   const [residenceArea, setResidenceArea] = useState("");
   const [declaration, setDeclaration] = useState(false);
 
-  // Section 6 — tournament fee
-  const [paymentMethod, setPaymentMethod] = useState("");
+  // Section 6 — tournament fee. UPI is the only accepted method, so there is
+  // nothing to choose; the screenshot upload is what the registrant provides.
   const [paymentFile, setPaymentFile] = useState<File | null>(null);
 
   // Section 7 — Mahjong session
   const [mahjongInterested, setMahjongInterested] = useState<boolean | null>(null);
-  const [mahjongPaymentMethod, setMahjongPaymentMethod] = useState("");
   const [mahjongFile, setMahjongFile] = useState<File | null>(null);
-  const [mahjongCashConfirmed, setMahjongCashConfirmed] = useState(false);
   const [mahjongDeclaration, setMahjongDeclaration] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
@@ -189,15 +186,12 @@ export function RegistrationForm() {
     const wantsMahjong = mahjongInterested === true;
 
     try {
-      const paymentScreenshotPath =
-        paymentMethod === "upi" && paymentFile
-          ? await uploadScreenshot(paymentFile, "tournament")
-          : null;
+      const paymentScreenshotPath = paymentFile
+        ? await uploadScreenshot(paymentFile, "tournament")
+        : null;
 
       const mahjongScreenshotPath =
-        wantsMahjong && mahjongPaymentMethod === "upi" && mahjongFile
-          ? await uploadScreenshot(mahjongFile, "mahjong")
-          : null;
+        wantsMahjong && mahjongFile ? await uploadScreenshot(mahjongFile, "mahjong") : null;
 
       const payload = {
         fullName: value("fullName"),
@@ -207,12 +201,9 @@ export function RegistrationForm() {
         skillLevel,
         residenceArea,
         declaration,
-        paymentMethod,
         paymentScreenshotPath,
         mahjongInterested: wantsMahjong,
-        mahjongPaymentMethod: wantsMahjong ? mahjongPaymentMethod : "",
         mahjongScreenshotPath,
-        mahjongCashConfirmed: wantsMahjong && mahjongCashConfirmed,
         mahjongDeclaration: wantsMahjong && mahjongDeclaration,
       };
 
@@ -414,47 +405,15 @@ export function RegistrationForm() {
         </div>
       </div>
 
-      <p className={styles.questionLabel}>
-        Will you make the payment through UPI or cash? *
-      </p>
+      <p className={styles.questionLabel}>Payment will be made through UPI.</p>
 
-      <div className={`${styles.options} ${styles.optionsTwo}`}>
-        {PAYMENT_METHODS.map((option) => (
-          <label
-            key={option.value}
-            className={`${styles.option} ${paymentMethod === option.value ? styles.optionActive : ""}`}
-          >
-            <input
-              type="radio"
-              name="paymentMethod"
-              value={option.value}
-              checked={paymentMethod === option.value}
-              onChange={() => setPaymentMethod(option.value)}
-              required
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-
-      {paymentMethod === "upi" && (
-        <div className={styles.partnerSection}>
-          <UpiBlock
-            amountLabel="your registration fee"
-            fieldId="paymentScreenshot"
-            fieldLabel="Upload Payment Screenshot"
-            file={paymentFile}
-            onFileChange={setPaymentFile}
-          />
-        </div>
-      )}
-
-      {paymentMethod === "cash" && (
-        <div className={`${styles.partnerSection} ${styles.cashNote}`}>
-          Please carry the exact registration fee in cash. Your registration will be confirmed
-          once the payment is collected.
-        </div>
-      )}
+      <UpiBlock
+        amountLabel="your registration fee"
+        fieldId="paymentScreenshot"
+        fieldLabel="Upload Payment Screenshot"
+        file={paymentFile}
+        onFileChange={setPaymentFile}
+      />
 
       {/* ---------- Section 7 — Mahjong Session ---------- */}
 
@@ -515,9 +474,7 @@ export function RegistrationForm() {
                   if (!yes) {
                     // Clear the dependent answers so a change of mind can't
                     // leave stale Mahjong data attached to the registration.
-                    setMahjongPaymentMethod("");
                     setMahjongFile(null);
-                    setMahjongCashConfirmed(false);
                     setMahjongDeclaration(false);
                   }
                 }}
@@ -532,52 +489,16 @@ export function RegistrationForm() {
       {mahjongInterested === true && (
         <div className={styles.partnerSection}>
           <p className={styles.questionLabel}>
-            How would you prefer to make the registration payment of {MAHJONG.fee}? *
+            Payment of {MAHJONG.fee} will be made through UPI.
           </p>
 
-          <div className={`${styles.options} ${styles.optionsTwo}`}>
-            {PAYMENT_METHODS.map((option) => (
-              <label
-                key={option.value}
-                className={`${styles.option} ${mahjongPaymentMethod === option.value ? styles.optionActive : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="mahjongPaymentMethod"
-                  value={option.value}
-                  checked={mahjongPaymentMethod === option.value}
-                  onChange={() => setMahjongPaymentMethod(option.value)}
-                  required
-                />
-                {option.label}
-              </label>
-            ))}
-          </div>
-
-          {mahjongPaymentMethod === "upi" && (
-            <UpiBlock
-              amountLabel={`${MAHJONG.fee} ${MAHJONG.feeNote}`}
-              fieldId="mahjongScreenshot"
-              fieldLabel="Upload Payment Screenshot"
-              file={mahjongFile}
-              onFileChange={setMahjongFile}
-            />
-          )}
-
-          {mahjongPaymentMethod === "cash" && (
-            <label
-              className={`${styles.declaration} ${mahjongCashConfirmed ? styles.declarationChecked : ""}`}
-            >
-              <input
-                type="checkbox"
-                name="mahjongCashConfirmed"
-                checked={mahjongCashConfirmed}
-                onChange={(e) => setMahjongCashConfirmed(e.target.checked)}
-                required
-              />
-              I confirm that I will pay {MAHJONG.fee} in cash.
-            </label>
-          )}
+          <UpiBlock
+            amountLabel={`${MAHJONG.fee} ${MAHJONG.feeNote}`}
+            fieldId="mahjongScreenshot"
+            fieldLabel="Upload Payment Screenshot"
+            file={mahjongFile}
+            onFileChange={setMahjongFile}
+          />
 
           <p className={styles.questionLabel}>Declaration *</p>
 
