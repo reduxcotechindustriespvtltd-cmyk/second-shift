@@ -27,11 +27,9 @@ export const PAYMENT_METHODS = [
   { value: "cash", label: "I will pay in cash" },
 ] as const;
 
-/** Tournament registration fees, shown on the form and quoted in the admin CSV. */
-export const REGISTRATION_FEES = [
-  { category: "Singles Category", amount: "₹500", note: "per person" },
-  { category: "Doubles Category", amount: "₹1,000", note: "per team (₹500 per person)" },
-] as const;
+/** Flat tournament registration fee. There is no singles/doubles split: the
+ *  form stopped asking for a playing category, so nothing could select one. */
+export const REGISTRATION_FEE = { amount: "₹500", note: "per person" } as const;
 
 /** The Mahjong session is a separate, optional value-addition activity that
  *  shares this form — women only, flat fee, its own payment and declaration.

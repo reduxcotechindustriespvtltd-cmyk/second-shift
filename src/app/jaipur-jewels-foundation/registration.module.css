@@ -891,7 +891,7 @@
 
 .feeGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 14px;
   margin-bottom: 4px;
 }
@@ -921,7 +921,6 @@
 
 .feeCard strong {
   display: block;
-  margin-top: 8px;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 28px;
   font-weight: 700;

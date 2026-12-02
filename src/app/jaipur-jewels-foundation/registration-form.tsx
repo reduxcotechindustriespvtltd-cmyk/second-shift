@@ -12,7 +12,7 @@ import {
   PAYMENT_METHODS,
   SKILL_LEVELS,
   RESIDENCE_AREAS,
-  REGISTRATION_FEES,
+  REGISTRATION_FEE,
 } from "@/data/jjf-pickleball";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./registration.module.css";
@@ -408,13 +408,10 @@ export function RegistrationForm() {
       <p className={styles.sectionHint}>The registration fee for the tournament is as follows:</p>
 
       <div className={styles.feeGrid}>
-        {REGISTRATION_FEES.map((fee) => (
-          <div key={fee.category} className={styles.feeCard}>
-            <span>{fee.category}</span>
-            <strong>{fee.amount}</strong>
-            <em>{fee.note}</em>
-          </div>
-        ))}
+        <div className={styles.feeCard}>
+          <strong>{REGISTRATION_FEE.amount}</strong>
+          <em>{REGISTRATION_FEE.note}</em>
+        </div>
       </div>
 
       <p className={styles.questionLabel}>
