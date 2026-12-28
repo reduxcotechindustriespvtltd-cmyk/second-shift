@@ -46,8 +46,8 @@ export const REGISTRATION_GUIDELINES = [
     detail: "All players must be eligible Kotak employees.",
   },
   {
-    title: "Employee",
-    detail: "Employee cannot be repeated.",
+    title: "Players",
+    detail: "One player can play only in one team.",
   },
 ] as const;
 
