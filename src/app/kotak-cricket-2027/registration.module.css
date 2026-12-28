@@ -1,0 +1,1651 @@
+/* Standalone registration page for the Kotak Cricket Tournament 2027. Scoped
+   to .page so it never touches the Tailwind-themed rest of the site, and keyed
+   to the Kotak navy/red identity (#003874 / #ED1C24).
+
+   Shape of the page: a dark, floodlit stadium hero that hands over to a light
+   "team sheet" form. The display face is the site's own Unbounded, so the page
+   reads as a Second Shift production even though the palette is the client's. */
+
+.page {
+  --navy: #003874;
+  --navy-deep: #002650;
+  --navy-ink: #00142c;
+  --navy-lift: #0a4e95;
+  --red: #ed1c24;
+  --red-deep: #c4141b;
+  --red-soft: #ff5a60;
+  --paper: #f4f7fb;
+  --paper-deep: #e9f0f8;
+  --text: #0f1b2b;
+  --muted: #64748b;
+  --line: #d8e2ee;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --display: var(--font-unbounded), "Archivo Black", sans-serif;
+  --sans: var(--font-space-grotesk), "Segoe UI", Helvetica, Arial, sans-serif;
+
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--text);
+  overflow-x: clip;
+}
+
+.page * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- keyframes ---------- */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes sweep {
+  0% {
+    left: -75%;
+  }
+  60%,
+  100% {
+    left: 135%;
+  }
+}
+
+@keyframes ballSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes growLine {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drawCircle {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Floodlights breathe rather than sit flat. */
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  45% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.84;
+  }
+}
+
+@keyframes marqueeTrack {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes cueBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(9px);
+    opacity: 1;
+  }
+}
+
+/* ---------- sticky header ---------- */
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 20px;
+  background: rgba(0, 20, 44, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+}
+
+.topBarBrand {
+  color: rgba(255, 255, 255, 0.4);
+  white-space: nowrap;
+}
+
+/* Pale text that catches the light as it sweeps across. */
+.topBarText {
+  background: linear-gradient(100deg, #cfe0f3 25%, #ffffff 45%, #cfe0f3 65%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 7s linear infinite;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topBarCta {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--red);
+  color: white;
+  padding: 7px 15px;
+  text-decoration: none;
+  letter-spacing: 1.6px;
+  transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.topBarCta:hover {
+  background: var(--red-deep);
+  transform: translateY(-1px);
+}
+
+.progressBar {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--red), var(--red-soft));
+  will-change: transform;
+}
+
+/* ---------- floodlit hero ---------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(48px, 7vw, 88px) 20px clamp(64px, 7vw, 104px);
+  text-align: center;
+  color: white;
+  background:
+    radial-gradient(60rem circle at 50% -10%, rgba(10, 78, 149, 0.55), transparent 62%),
+    linear-gradient(180deg, var(--navy-ink), var(--navy-deep) 55%, #001022);
+}
+
+.heroBg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Two floodlight cones raking in from the top corners. */
+.beam {
+  position: absolute;
+  top: -34%;
+  width: 46%;
+  height: 132%;
+  filter: blur(30px);
+  background: linear-gradient(to bottom, rgba(214, 233, 255, 0.2), transparent 66%);
+  animation: flicker 7.5s ease-in-out infinite;
+}
+
+.beamLeft {
+  left: -8%;
+  transform: rotate(13deg);
+}
+
+.beamRight {
+  right: -8%;
+  transform: rotate(-13deg);
+  animation-delay: -3.2s;
+}
+
+/* The red slash lifted off the Kotak mark, blown up and laid across the hero. */
+.slash {
+  position: absolute;
+  top: -20%;
+  left: 70%;
+  width: 7%;
+  height: 140%;
+  transform: skewX(-18deg);
+  background: linear-gradient(180deg, transparent, rgba(237, 28, 36, 0.3), transparent);
+  /* Heavily blurred: it should read as a warm glow off the brand mark, not as
+     a magenta band laid over the floodlights. */
+  filter: blur(42px);
+  opacity: 0.7;
+}
+
+/* Receding pitch grid along the bottom edge. */
+.pitch {
+  position: absolute;
+  left: 50%;
+  bottom: -14%;
+  width: 230%;
+  height: 58%;
+  transform: translateX(-50%) perspective(60rem) rotateX(73deg);
+  transform-origin: bottom center;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.11) 0 1px,
+      transparent 1px 6.5%
+    ),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 11%);
+  mask-image: linear-gradient(to top, black, transparent 72%);
+  -webkit-mask-image: linear-gradient(to top, black, transparent 72%);
+}
+
+/* Film grain so the flat gradients don't band on large screens. */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.heroInner {
+  position: relative;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* The league crest is a cut-out PNG, so it sits straight on the hero with a
+   glow rather than inside a card. */
+.crest {
+  position: relative;
+  display: inline-block;
+  animation: scaleIn 0.95s var(--ease) both;
+  filter:
+    drop-shadow(0 22px 40px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 70px rgba(237, 28, 36, 0.3));
+  transition: transform 0.5s var(--ease), filter 0.5s var(--ease);
+}
+
+.crest:hover {
+  transform: translateY(-4px) scale(1.03);
+  filter:
+    drop-shadow(0 30px 52px rgba(0, 0, 0, 0.6))
+    drop-shadow(0 0 100px rgba(237, 28, 36, 0.45));
+}
+
+.crestLogo {
+  display: block;
+  width: clamp(150px, 22vw, 208px);
+  height: auto;
+}
+
+.eyebrow {
+  margin-top: 26px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 4.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  animation: fadeUp 0.9s var(--ease) 0.1s both;
+}
+
+.heroTitle {
+  margin-top: 14px;
+  font-family: var(--display);
+  line-height: 0.92;
+}
+
+.heroLine {
+  display: block;
+  font-size: clamp(34px, 7.4vw, 86px);
+  font-weight: 900;
+  letter-spacing: -2px;
+  text-transform: uppercase;
+  background: linear-gradient(170deg, #ffffff 30%, #a8c6e8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: fadeUp 0.95s var(--ease) 0.2s both;
+}
+
+/* The year as a hollow numeral, with a red rule running through it. */
+.heroYear {
+  position: relative;
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(46px, 11vw, 124px);
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.3);
+  animation: fadeUp 0.95s var(--ease) 0.32s both;
+}
+
+.heroYear::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100%, 420px);
+  height: 3px;
+  transform: translate(-50%, -50%) scaleX(0);
+  transform-origin: center;
+  background: linear-gradient(90deg, transparent, var(--red) 25% 75%, transparent);
+  animation: growLine 1s var(--ease) 1s both;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 26px auto 0;
+  width: 200px;
+}
+
+.ruleLine {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5));
+  transform-origin: right center;
+  animation: growLine 0.9s var(--ease) 0.5s both;
+}
+
+.ruleLine:last-child {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), transparent);
+  transform-origin: left center;
+}
+
+/* Seamed cricket ball, slowly turning. */
+.ruleBall {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ff5d63, var(--red) 46%, #8f0d13);
+  box-shadow: 0 0 18px rgba(237, 28, 36, 0.6);
+  animation: ballSpin 9s linear infinite;
+}
+
+.ruleBall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-left: 1.5px solid transparent;
+  border-right: 1.5px solid transparent;
+  transform: rotate(-30deg);
+}
+
+.heroCopy {
+  margin: 22px auto 0;
+  max-width: 600px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.62);
+  animation: fadeUp 0.95s var(--ease) 0.45s both;
+}
+
+/* ---------- countdown ---------- */
+
+.countdown {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 34px auto 0;
+  list-style: none;
+  animation: fadeUp 0.95s var(--ease) 0.6s both;
+}
+
+.countdownUnit {
+  min-width: 78px;
+  border-radius: 12px;
+  padding: 14px 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.countdownUnit:hover {
+  border-color: rgba(237, 28, 36, 0.55);
+  transform: translateY(-3px);
+}
+
+.countdownValue {
+  display: block;
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdownLabel {
+  display: block;
+  margin-top: 7px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.heroCta {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  margin-top: 34px;
+  border-radius: 999px;
+  padding: 17px 42px;
+  background: linear-gradient(135deg, var(--red), var(--red-deep));
+  color: white;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  box-shadow: 0 14px 34px rgba(237, 28, 36, 0.4);
+  animation: fadeUp 0.95s var(--ease) 0.72s both;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.heroCta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 40%;
+  height: 100%;
+  pointer-events: none;
+  transform: skewX(-20deg);
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: sweep 4.5s var(--ease) 2s infinite;
+}
+
+.heroCta:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 44px rgba(237, 28, 36, 0.52);
+}
+
+.scrollCue {
+  display: block;
+  width: 20px;
+  height: 32px;
+  margin: 40px auto 0;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  position: relative;
+}
+
+.scrollCue::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 999px;
+  background: var(--red-soft);
+  animation: cueBounce 2s ease-in-out infinite;
+}
+
+/* ---------- marquee ticker ---------- */
+
+.marquee {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  background: var(--red);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  padding: 13px 0;
+  /* Rides up over the hero's lower edge so the two bands interlock. */
+  margin-top: -34px;
+  transform: rotate(-0.6deg) scaleX(1.03);
+}
+
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+  animation: marqueeTrack 34s linear infinite;
+}
+
+.marquee:hover .marqueeTrack {
+  animation-play-state: paused;
+}
+
+/* Two identical groups sit side by side; the track slides exactly one group
+   width, so the loop is seamless. */
+.marqueeGroup {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.marqueeItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  padding-right: 22px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: white;
+  white-space: nowrap;
+}
+
+.marqueeItem::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  flex-shrink: 0;
+}
+
+/* ---------- event details ---------- */
+
+.detailsSection {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 0 20px;
+  margin-top: 38px;
+}
+
+.details {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.detailCard {
+  position: relative;
+  overflow: hidden;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 26px 22px;
+  text-align: center;
+  box-shadow: 0 20px 44px rgba(0, 38, 80, 0.14);
+  animation: fadeUp 0.8s var(--ease) both;
+  animation-timeline: view();
+  animation-range: entry 6% cover 26%;
+  transition:
+    transform 0.4s var(--ease),
+    box-shadow 0.4s var(--ease),
+    border-color 0.4s var(--ease);
+}
+
+/* Red cap that widens to the full card on hover. */
+.detailCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--red), var(--red-soft));
+  transition: width 0.45s var(--ease);
+}
+
+.detailCard:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.detailCard:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.detailCard:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.detailCard:hover {
+  transform: translateY(-7px);
+  border-color: rgba(237, 28, 36, 0.4);
+  box-shadow: 0 30px 56px rgba(0, 38, 80, 0.2);
+}
+
+.detailCard:hover::before {
+  width: 100%;
+}
+
+.detailIcon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: 0 auto 12px;
+  stroke: var(--red);
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.detailCard span {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.detailCard strong {
+  display: block;
+  margin-top: 9px;
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: var(--navy);
+}
+
+.detailCard em {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ---------- registration guidelines ---------- */
+
+.guidelines {
+  position: relative;
+  z-index: 1;
+  max-width: 1080px;
+  margin: 56px auto 0;
+  padding: 0 20px;
+  width: 100%;
+}
+
+.sectionLabel {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.sectionLead {
+  margin: 10px auto 0;
+  max-width: 640px;
+  text-align: center;
+  font-family: var(--display);
+  font-size: clamp(21px, 3.4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  color: var(--navy);
+}
+
+.guidelineGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 28px;
+  list-style: none;
+}
+
+.guidelineCard {
+  position: relative;
+  overflow: hidden;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px 20px 22px;
+  animation: fadeUp 0.8s var(--ease) both;
+  animation-timeline: view();
+  animation-range: entry 4% cover 24%;
+  transition:
+    transform 0.4s var(--ease),
+    box-shadow 0.4s var(--ease),
+    border-color 0.4s var(--ease);
+}
+
+/* Oversized ghost numeral in the corner of each rule. */
+.guidelineCard::before {
+  content: attr(data-index);
+  position: absolute;
+  top: -8px;
+  right: 6px;
+  font-family: var(--display);
+  font-size: 60px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--paper-deep);
+  transition: color 0.4s var(--ease), transform 0.4s var(--ease);
+  pointer-events: none;
+}
+
+.guidelineCard:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0, 56, 116, 0.35);
+  box-shadow: 0 24px 48px rgba(0, 38, 80, 0.14);
+}
+
+.guidelineCard:hover::before {
+  color: rgba(237, 28, 36, 0.12);
+  transform: scale(1.08);
+}
+
+.guidelineCard strong {
+  position: relative;
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.guidelineCard span {
+  position: relative;
+  display: block;
+  margin-top: 9px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+/* ---------- form ---------- */
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 920px;
+  margin: 64px auto 0;
+  padding: 0 20px 80px;
+  width: 100%;
+  scroll-margin-top: 80px;
+}
+
+/* Navy band so the white form card reads as a sheet laid on the table. */
+.container::before {
+  content: "";
+  position: absolute;
+  inset: -40px -50vw auto;
+  height: 540px;
+  z-index: -1;
+  /* Fades in and out so the card looks lit from behind rather than sitting on
+     a band with two hard horizontal edges running off the page. */
+  background: linear-gradient(
+    180deg,
+    rgba(0, 20, 44, 0) 0%,
+    rgba(0, 20, 44, 0.97) 15%,
+    rgba(0, 38, 80, 0.9) 58%,
+    rgba(0, 38, 80, 0) 100%
+  );
+}
+
+.formCard {
+  position: relative;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 40px;
+  box-shadow: 0 34px 80px rgba(0, 20, 44, 0.26);
+  /* Plain load animation, deliberately not a view() timeline: the card runs to
+     several thousand pixels, so a scroll-scrubbed fade would leave it sitting
+     half-transparent for most of the page. */
+  animation: fadeUp 0.85s var(--ease) both;
+}
+
+/* Red hairline along the top edge of the card. */
+.formCard::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 12%;
+  right: 12%;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+}
+
+.formHeading {
+  text-align: center;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.formHeading h2 {
+  font-family: var(--display);
+  font-size: clamp(23px, 3.6vw, 31px);
+  font-weight: 900;
+  letter-spacing: -0.9px;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.formHeading p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+  margin-top: 11px;
+}
+
+.notice {
+  margin-top: 20px;
+  background: linear-gradient(100deg, var(--paper), #fdf2f2);
+  border-left: 3px solid var(--red);
+  border-radius: 0 10px 10px 0;
+  padding: 15px 17px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #3c4a5c;
+  text-align: left;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 42px 0 20px;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.sectionTitle::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), transparent);
+}
+
+.sectionNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: linear-gradient(140deg, var(--navy-lift), var(--navy-deep));
+  box-shadow: 0 6px 16px rgba(0, 38, 80, 0.3), 0 0 0 3px rgba(237, 28, 36, 0.14);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+  animation: popIn 0.55s var(--ease) both;
+}
+
+.sectionHint {
+  margin: -8px 0 20px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+
+.field {
+  margin-bottom: 20px;
+}
+
+.fieldWide {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  margin-bottom: 8px;
+  color: var(--text);
+  transition: color 0.2s ease;
+}
+
+.field:focus-within label {
+  color: var(--navy);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.page input[type="text"],
+.page input[type="tel"] {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #cfdbe9;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  color: inherit;
+  outline: none;
+  background: #fbfdff;
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.25s var(--ease),
+    background 0.2s ease,
+    transform 0.25s var(--ease);
+}
+
+.page input::placeholder {
+  color: #a3b2c4;
+}
+
+.page input[type="text"]:focus,
+.page input[type="tel"]:focus {
+  border-color: var(--navy);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(0, 56, 116, 0.14);
+  transform: translateY(-1px);
+}
+
+/* ---------- squad meter ---------- */
+
+.squadMeter {
+  background: linear-gradient(140deg, var(--navy), var(--navy-deep));
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin-bottom: 24px;
+  box-shadow: 0 14px 32px rgba(0, 38, 80, 0.22);
+}
+
+.squadMeterHead {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.squadCount {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  color: white;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.squadCount em {
+  font-style: normal;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.squadStatus {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* One pip per squad slot — reads as a team sheet rather than a progress bar. */
+.squadPips {
+  display: flex;
+  gap: 5px;
+  margin-top: 16px;
+}
+
+.pip {
+  position: relative;
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.pipOn {
+  background: linear-gradient(90deg, var(--red), var(--red-soft));
+  box-shadow: 0 0 12px rgba(237, 28, 36, 0.5);
+}
+
+/* Marks the 7-player minimum. */
+.pipMin::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.squadReached .pipOn {
+  background: linear-gradient(90deg, #38d39f, #7ef0c8);
+  box-shadow: 0 0 12px rgba(56, 211, 159, 0.45);
+}
+
+/* ---------- player slots ---------- */
+
+.playerList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.playerCard {
+  position: relative;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--navy);
+  border-radius: 12px;
+  padding: 20px;
+  background: #fbfdff;
+  transition:
+    border-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease),
+    background 0.3s var(--ease),
+    transform 0.3s var(--ease);
+}
+
+.playerCard:focus-within {
+  box-shadow: 0 10px 26px rgba(0, 38, 80, 0.12);
+  border-color: #b9cde3;
+  border-left-color: var(--navy);
+  transform: translateY(-2px);
+}
+
+.playerCardFemale {
+  border-left-color: var(--red);
+  background: linear-gradient(100deg, #fffafa, #fbfdff 55%);
+}
+
+.playerCardFemale:focus-within {
+  border-left-color: var(--red);
+}
+
+.playerCardOptional {
+  border-left-style: dashed;
+  border-left-color: #9fb3c8;
+  background: #fafcfe;
+}
+
+/* A filled slot gets a green rail and a tick, so a long sheet is scannable. */
+.playerCardDone {
+  border-left-color: #22a97f;
+  border-left-style: solid;
+  background: linear-gradient(100deg, #f4fdf9, #fbfdff 60%);
+}
+
+.playerCardDone:focus-within {
+  border-left-color: #22a97f;
+}
+
+.playerHead {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 15px;
+}
+
+/* Jersey-style slot number. */
+.playerNo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--navy);
+  color: white;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 800;
+  transition: background 0.3s var(--ease);
+}
+
+.playerCardFemale .playerNo {
+  background: var(--red);
+}
+
+.playerCardOptional .playerNo {
+  background: #7d93aa;
+}
+
+.playerCardDone .playerNo {
+  background: #22a97f;
+}
+
+.playerTitle {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.playerCheck {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  stroke: #22a97f;
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: popIn 0.4s var(--ease) both;
+}
+
+.playerTag {
+  margin-left: auto;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: rgba(0, 56, 116, 0.08);
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.playerTagFemale {
+  background: rgba(237, 28, 36, 0.1);
+  color: var(--red-deep);
+}
+
+.playerTagOptional {
+  background: rgba(100, 116, 139, 0.12);
+  color: var(--muted);
+}
+
+/* Row spacing comes from the grid gap, not the fields' own margins — otherwise
+   every card carries 20px of dead space along its bottom edge. */
+.playerFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 18px;
+}
+
+.playerFields .field {
+  margin-bottom: 0;
+}
+
+/* Employee ID: the KMBL prefix is printed, only the number is typed. */
+.empWrap {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #cfdbe9;
+  border-radius: 9px;
+  background: #fbfdff;
+  overflow: hidden;
+  transition: border-color 0.2s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.empWrap:focus-within {
+  border-color: var(--navy);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(0, 56, 116, 0.14);
+}
+
+.empPrefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 13px;
+  background: linear-gradient(140deg, var(--navy-lift), var(--navy));
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  user-select: none;
+}
+
+/* The wrapper owns the border and focus ring, so the inner input drops both. */
+.page .empInput {
+  border: none;
+  border-radius: 0;
+  padding-left: 7px;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+.page .empInput:focus {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.playerError {
+  margin-top: 11px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  font-weight: 600;
+  color: var(--red-deep);
+  animation: slideDown 0.3s var(--ease) both;
+}
+
+/* ---------- declaration ---------- */
+
+.declarationList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.declaration {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 17px 19px;
+  font-size: 14px;
+  line-height: 1.7;
+  cursor: pointer;
+  transition:
+    border-color 0.3s var(--ease),
+    background 0.3s var(--ease),
+    transform 0.3s var(--ease);
+}
+
+.declaration:hover {
+  border-color: var(--navy);
+  transform: translateX(3px);
+}
+
+.declarationChecked {
+  border-color: var(--navy);
+  background: linear-gradient(100deg, #eef4fb, #fdf2f2);
+}
+
+.declaration input {
+  accent-color: var(--navy);
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* ---------- submit ---------- */
+
+.submitDock {
+  margin-top: 30px;
+}
+
+.submitBtn {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--red), var(--red-deep));
+  color: white;
+  border: none;
+  padding: 19px;
+  border-radius: 999px;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(196, 20, 27, 0.3);
+  transition:
+    transform 0.3s var(--ease),
+    box-shadow 0.3s var(--ease),
+    filter 0.3s ease;
+}
+
+/* Idle glint that crosses the CTA every few seconds. */
+.submitBtn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 40%;
+  height: 100%;
+  pointer-events: none;
+  transform: skewX(-20deg);
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: sweep 4.5s var(--ease) infinite;
+}
+
+.submitBtn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  filter: brightness(1.08);
+  box-shadow: 0 20px 40px rgba(196, 20, 27, 0.4);
+}
+
+.submitBtn:active:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.submitBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.submitBtn:disabled::after {
+  animation: none;
+}
+
+/* ---------- result states ---------- */
+
+.success {
+  padding: 46px 28px;
+  background: linear-gradient(160deg, #ffffff, var(--paper));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+  animation: scaleIn 0.6s var(--ease) both;
+}
+
+.successIcon {
+  width: 68px;
+  height: 68px;
+  display: block;
+  margin: 0 auto 20px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.successIcon circle {
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: drawCircle 0.8s var(--ease) 0.15s forwards;
+}
+
+.successIcon path {
+  stroke: var(--navy);
+  stroke-width: 3;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: drawCircle 0.5s var(--ease) 0.8s forwards;
+}
+
+.success h3 {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: -0.6px;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.success p {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.successTeam {
+  display: inline-block;
+  margin-top: 22px;
+  border-radius: 999px;
+  padding: 11px 24px;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: white;
+  background: linear-gradient(135deg, var(--navy-lift), var(--navy-deep));
+  box-shadow: 0 10px 24px rgba(0, 38, 80, 0.26);
+}
+
+.error {
+  padding: 16px;
+  background: #fdeeee;
+  border: 1px solid #f5c6c8;
+  color: #a32020;
+  border-radius: 10px;
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.7;
+  animation: slideDown 0.35s var(--ease) both;
+}
+
+/* ---------- footer ---------- */
+
+.footer {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--navy-deep), var(--navy-ink));
+  border-top: 3px solid var(--red);
+  text-align: center;
+  padding: 56px 20px 44px;
+}
+
+.footer::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: 68%;
+  width: 18%;
+  height: 180%;
+  transform: skewX(-18deg);
+  background: linear-gradient(180deg, transparent, rgba(237, 28, 36, 0.22), transparent);
+  pointer-events: none;
+}
+
+.footerLogo {
+  position: relative;
+  display: block;
+  margin: 0 auto;
+  width: 104px;
+  height: auto;
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.5));
+  transition: transform 0.6s var(--ease);
+}
+
+.footerLogo:hover {
+  transform: scale(1.06) rotate(-2deg);
+}
+
+.footer h2 {
+  position: relative;
+  font-family: var(--display);
+  font-size: clamp(17px, 3vw, 23px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #e8f1fb;
+  margin-top: 20px;
+}
+
+.footer p {
+  position: relative;
+  color: #8ba5c0;
+  font-size: 12.5px;
+  line-height: 1.9;
+  margin-top: 11px;
+}
+
+.footerNote {
+  position: relative;
+  margin-top: 20px !important;
+  font-size: 10.5px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: #5d7a99 !important;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 900px) {
+  .guidelineGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .details {
+    grid-template-columns: 1fr;
+  }
+
+  .topBarBrand {
+    display: none;
+  }
+
+  .countdown {
+    gap: 7px;
+  }
+
+  .countdownUnit {
+    min-width: 0;
+    flex: 1;
+    padding: 12px 4px 10px;
+  }
+
+  .countdownValue {
+    font-size: 22px;
+  }
+
+  /* The CTA follows you down the long team sheet. */
+  .submitDock {
+    position: sticky;
+    bottom: 10px;
+    z-index: 5;
+  }
+}
+
+@media (max-width: 560px) {
+  .grid,
+  .playerFields,
+  .guidelineGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .formCard {
+    padding: 26px 18px;
+  }
+
+  .playerCard {
+    padding: 16px 14px;
+  }
+
+  .squadMeter {
+    padding: 17px 16px;
+  }
+
+  .marquee {
+    margin-top: -26px;
+  }
+}
+
+/* Honour reduced-motion: keep the layout, drop the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::before,
+  .page *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .marqueeTrack {
+    animation: none !important;
+  }
+
+  .detailCard,
+  .formCard,
+  .guidelineCard,
+  .crest,
+  .heroLine,
+  .heroYear,
+  .heroCopy,
+  .heroCta,
+  .countdown,
+  .eyebrow {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

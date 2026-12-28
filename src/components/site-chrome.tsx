@@ -14,6 +14,7 @@ const BARE_ROUTES = [
   "/admin",
   "/box-cricket-2k26-registrations",
   "/jaipur-jewels-foundation",
+  "/kotak-cricket-2027",
 ];
 
 /** Marketing chrome (navbar, footer, cursor, intro, etc.) is skipped for /admin — it runs its own
