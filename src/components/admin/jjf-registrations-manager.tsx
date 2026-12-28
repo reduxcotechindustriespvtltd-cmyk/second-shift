@@ -18,7 +18,8 @@ export type JjfRegistration = {
   full_name: string;
   phone: string;
   email: string | null;
-  age_category: string;
+  pickleball_interested: boolean;
+  age_category: string | null;
   playing_category: string | null;
   skill_level: string | null;
   residence_area: string | null;
@@ -67,6 +68,7 @@ function downloadCsv(registrations: JjfRegistration[]) {
     "Full Name",
     "Contact Number",
     "Email",
+    "Playing Tournament",
     "Age Category",
     "Skill Level",
     "Area of Residence",
@@ -86,6 +88,7 @@ function downloadCsv(registrations: JjfRegistration[]) {
       r.full_name,
       r.phone,
       r.email,
+      r.pickleball_interested ? "Yes" : "No",
       ageCategoryLabel(r.age_category),
       skillLevelLabel(r.skill_level),
       residenceAreaLabel(r.residence_area),
@@ -160,6 +163,7 @@ export function JjfRegistrationsManager({
   const [ageFilter, setAgeFilter] = useState("all");
   const [skillFilter, setSkillFilter] = useState("all");
   const [areaFilter, setAreaFilter] = useState("all");
+  const [entryFilter, setEntryFilter] = useState("all");
   const [mahjongFilter, setMahjongFilter] = useState("all");
   const [selected, setSelected] = useState<JjfRegistration | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -171,6 +175,8 @@ export function JjfRegistrationsManager({
       if (ageFilter !== "all" && r.age_category !== ageFilter) return false;
       if (skillFilter !== "all" && r.skill_level !== skillFilter) return false;
       if (areaFilter !== "all" && r.residence_area !== areaFilter) return false;
+      if (entryFilter === "tournament" && !r.pickleball_interested) return false;
+      if (entryFilter === "mahjong_only" && r.pickleball_interested) return false;
       if (mahjongFilter === "yes" && !r.mahjong_interested) return false;
       if (mahjongFilter === "no" && r.mahjong_interested) return false;
       if (!q) return true;
@@ -181,7 +187,16 @@ export function JjfRegistrationsManager({
         r.phone.includes(q)
       );
     });
-  }, [registrations, query, statusFilter, ageFilter, skillFilter, areaFilter, mahjongFilter]);
+  }, [
+    registrations,
+    query,
+    statusFilter,
+    ageFilter,
+    skillFilter,
+    areaFilter,
+    entryFilter,
+    mahjongFilter,
+  ]);
 
   const updateStatus = async (id: string, status: JjfRegistration["status"]) => {
     setPendingId(id);
@@ -275,6 +290,22 @@ export function JjfRegistrationsManager({
         </select>
 
         <select
+          value={entryFilter}
+          onChange={(e) => setEntryFilter(e.target.value)}
+          className={selectClass}
+        >
+          <option value="all" className="bg-jet">
+            All entries
+          </option>
+          <option value="tournament" className="bg-jet">
+            Playing the tournament
+          </option>
+          <option value="mahjong_only" className="bg-jet">
+            Mahjong only
+          </option>
+        </select>
+
+        <select
           value={mahjongFilter}
           onChange={(e) => setMahjongFilter(e.target.value)}
           className={selectClass}
@@ -350,7 +381,14 @@ export function JjfRegistrationsManager({
                   <td className="whitespace-nowrap px-4 py-3 text-off-white/50">
                     {formatDate(r.created_at)}
                   </td>
-                  <td className="px-4 py-3 font-medium text-off-white">{r.full_name}</td>
+                  <td className="px-4 py-3 font-medium text-off-white">
+                    {r.full_name}
+                    {!r.pickleball_interested && (
+                      <span className="ml-2 rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+                        Mahjong only
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-3">{r.phone}</td>
                   <td className="whitespace-nowrap px-4 py-3">
                     {ageCategoryLabel(r.age_category)}
@@ -475,15 +513,25 @@ export function JjfRegistrationsManager({
                 )}
               </DetailRow>
 
-              <DetailRow label="Age Category">{ageCategoryLabel(selected.age_category)}</DetailRow>
-
-              <DetailRow label="Level of Playing">
-                {skillLevelLabel(selected.skill_level)}
-              </DetailRow>
-
               <DetailRow label="Area of Residence">
                 {residenceAreaLabel(selected.residence_area)}
               </DetailRow>
+
+              <DetailRow label="Pickleball Tournament">
+                {selected.pickleball_interested ? "Playing" : "Not playing — Mahjong only"}
+              </DetailRow>
+
+              {selected.pickleball_interested && (
+                <>
+                  <DetailRow label="Age Category">
+                    {ageCategoryLabel(selected.age_category)}
+                  </DetailRow>
+
+                  <DetailRow label="Level of Playing">
+                    {skillLevelLabel(selected.skill_level)}
+                  </DetailRow>
+                </>
+              )}
 
               {(selected.playing_category || selected.partner_name) && (
                 <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
@@ -509,28 +557,32 @@ export function JjfRegistrationsManager({
                 </div>
               )}
 
-              <DetailRow label="Declaration">
-                {selected.declaration ? "Accepted" : "Not accepted"}
-              </DetailRow>
+              {selected.pickleball_interested && (
+                <>
+                  <DetailRow label="Declaration">
+                    {selected.declaration ? "Accepted" : "Not accepted"}
+                  </DetailRow>
 
-              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-off-white/40">
-                  Registration Fee Payment
-                </p>
-                <p className="mt-2 text-off-white/80">
-                  {paymentMethodLabel(selected.payment_method)}
-                </p>
-                {selected.payment_screenshot_path ? (
-                  <ScreenshotLink
-                    url={screenshotUrls[selected.payment_screenshot_path]}
-                    label="View payment screenshot"
-                  />
-                ) : selected.payment_method === "cash" ? (
-                  <p className="mt-1 text-xs text-off-white/40">
-                    To be collected in cash.
-                  </p>
-                ) : null}
-              </div>
+                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-off-white/40">
+                      Registration Fee Payment
+                    </p>
+                    <p className="mt-2 text-off-white/80">
+                      {paymentMethodLabel(selected.payment_method)}
+                    </p>
+                    {selected.payment_screenshot_path ? (
+                      <ScreenshotLink
+                        url={screenshotUrls[selected.payment_screenshot_path]}
+                        label="View payment screenshot"
+                      />
+                    ) : selected.payment_method === "cash" ? (
+                      <p className="mt-1 text-xs text-off-white/40">
+                        To be collected in cash.
+                      </p>
+                    ) : null}
+                  </div>
+                </>
+              )}
 
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-off-white/40">

@@ -13,7 +13,7 @@ import {
   RESIDENCE_AREAS,
   REGISTRATION_FEE,
 } from "@/data/jjf-pickleball";
-import { createClient } from "@/lib/supabase/client";
+import { createPublicClient } from "@/lib/supabase/public-client";
 import styles from "./registration.module.css";
 
 const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024; // keep in step with the bucket limit
@@ -22,7 +22,7 @@ const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024; // keep in step with the bucket li
  *  through the Worker, which keeps large images away from the request body
  *  limit. Returns the stored object path. */
 async function uploadScreenshot(file: File, folder: string) {
-  const supabase = createClient();
+  const supabase = createPublicClient();
   const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
   const path = `${folder}/${crypto.randomUUID()}.${extension}`;
 
@@ -145,17 +145,32 @@ function UpiBlock({
   );
 }
 
+/** Numbered section heading. The numbers are worked out at render time
+ *  because whole sections drop out when someone skips the tournament. */
+function SectionTitle({ number, children }: { number: number; children: React.ReactNode }) {
+  return (
+    <div className={styles.sectionTitle}>
+      <span className={styles.sectionNumber}>{number}</span>
+      {children}
+    </div>
+  );
+}
+
 export function RegistrationForm() {
+  // Some people only want the Mahjong session, so every tournament question —
+  // age, level, declaration and the entry fee — hangs off this answer.
+  const [pickleballInterested, setPickleballInterested] = useState<boolean | null>(null);
+
   const [ageCategory, setAgeCategory] = useState("");
   const [skillLevel, setSkillLevel] = useState("");
   const [residenceArea, setResidenceArea] = useState("");
   const [declaration, setDeclaration] = useState(false);
 
-  // Section 6 — tournament fee. UPI is the only accepted method, so there is
-  // nothing to choose; the screenshot upload is what the registrant provides.
+  // Tournament fee. UPI is the only accepted method, so there is nothing to
+  // choose; the screenshot upload is what the registrant provides.
   const [paymentFile, setPaymentFile] = useState<File | null>(null);
 
-  // Section 7 — Mahjong session
+  // Mahjong session
   const [mahjongInterested, setMahjongInterested] = useState<boolean | null>(null);
   const [mahjongFile, setMahjongFile] = useState<File | null>(null);
   const [mahjongDeclaration, setMahjongDeclaration] = useState(false);
@@ -171,6 +186,16 @@ export function RegistrationForm() {
 
     if (!form.reportValidity()) return;
 
+    const wantsPickleball = pickleballInterested === true;
+    const wantsMahjong = mahjongInterested === true;
+
+    if (!wantsPickleball && !wantsMahjong) {
+      setError(
+        "Please pick at least one activity — the pickleball tournament, the Mahjong session, or both.",
+      );
+      return;
+    }
+
     for (const file of [paymentFile, mahjongFile]) {
       if (file && file.size > MAX_SCREENSHOT_BYTES) {
         setError("Each screenshot must be 5 MB or smaller.");
@@ -183,12 +208,10 @@ export function RegistrationForm() {
 
     const formData = new FormData(form);
     const value = (name: string) => String(formData.get(name) ?? "").trim();
-    const wantsMahjong = mahjongInterested === true;
 
     try {
-      const paymentScreenshotPath = paymentFile
-        ? await uploadScreenshot(paymentFile, "tournament")
-        : null;
+      const paymentScreenshotPath =
+        wantsPickleball && paymentFile ? await uploadScreenshot(paymentFile, "tournament") : null;
 
       const mahjongScreenshotPath =
         wantsMahjong && mahjongFile ? await uploadScreenshot(mahjongFile, "mahjong") : null;
@@ -197,10 +220,11 @@ export function RegistrationForm() {
         fullName: value("fullName"),
         phone: value("phone"),
         email: value("email"),
-        ageCategory,
-        skillLevel,
         residenceArea,
-        declaration,
+        pickleballInterested: wantsPickleball,
+        ageCategory: wantsPickleball ? ageCategory : "",
+        skillLevel: wantsPickleball ? skillLevel : "",
+        declaration: wantsPickleball && declaration,
         paymentScreenshotPath,
         mahjongInterested: wantsMahjong,
         mahjongScreenshotPath,
@@ -234,6 +258,8 @@ export function RegistrationForm() {
     }
   };
 
+  const playsPickleball = pickleballInterested === true;
+
   if (submitted) {
     return (
       <div className={styles.success}>
@@ -243,21 +269,31 @@ export function RegistrationForm() {
         </svg>
         <h3>Thank You!</h3>
         <p>
-          Your registration for the Jaipur Jewels Foundation Pickleball Tournament has been
-          received. Our team will be in touch with the match schedule shortly.
+          Your registration for the Jaipur Jewels Foundation{" "}
+          {playsPickleball ? "Pickleball Tournament" : "Mahjong session"} has been received. Our
+          team will be in touch with the schedule shortly.
           <br />
-          See you on the court!
+          {playsPickleball ? "See you on the court!" : "See you at the table!"}
         </p>
       </div>
     );
   }
 
+  // Section numbers run on only for the sections actually on screen, so the
+  // form never shows a gap where the tournament questions used to be.
+  let section = 0;
+  const playerSection = ++section;
+  const residenceSection = ++section;
+  const tournamentSection = ++section;
+  const ageSection = playsPickleball ? ++section : 0;
+  const levelSection = playsPickleball ? ++section : 0;
+  const confirmationSection = playsPickleball ? ++section : 0;
+  const feeSection = playsPickleball ? ++section : 0;
+  const mahjongSection = ++section;
+
   return (
     <form onSubmit={handleSubmit}>
-      <div className={styles.sectionTitle}>
-        <span className={styles.sectionNumber}>1</span>
-        Player Details
-      </div>
+      <SectionTitle number={playerSection}>Player Details</SectionTitle>
 
       <div className={styles.grid}>
         <div className={styles.field}>
@@ -289,65 +325,7 @@ export function RegistrationForm() {
 
       </div>
 
-      <div className={styles.sectionTitle}>
-        <span className={styles.sectionNumber}>2</span>
-        Age Category
-      </div>
-
-      <p className={styles.sectionHint}>Choose only one option.</p>
-
-      <div className={`${styles.options} ${styles.optionsTwo}`}>
-        {AGE_CATEGORIES.map((option) => (
-          <label
-            key={option.value}
-            className={`${styles.option} ${ageCategory === option.value ? styles.optionActive : ""}`}
-          >
-            <input
-              type="radio"
-              name="ageCategory"
-              value={option.value}
-              checked={ageCategory === option.value}
-              onChange={() => setAgeCategory(option.value)}
-              required
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-
-      <div className={styles.sectionTitle}>
-        <span className={styles.sectionNumber}>3</span>
-        Your Level of Playing Pickleball
-      </div>
-
-      <p className={styles.sectionHint}>Choose only one option.</p>
-
-      <div className={`${styles.options} ${styles.optionsThree}`}>
-        {SKILL_LEVELS.map((option) => (
-          <label
-            key={option.value}
-            className={`${styles.option} ${skillLevel === option.value ? styles.optionActive : ""}`}
-          >
-            <input
-              type="radio"
-              name="skillLevel"
-              value={option.value}
-              checked={skillLevel === option.value}
-              onChange={() => setSkillLevel(option.value)}
-              required
-            />
-            <span>
-              {option.label}
-              <em className={styles.optionNote}>{option.note}</em>
-            </span>
-          </label>
-        ))}
-      </div>
-
-      <div className={styles.sectionTitle}>
-        <span className={styles.sectionNumber}>4</span>
-        Area of Residence
-      </div>
+      <SectionTitle number={residenceSection}>Area of Residence</SectionTitle>
 
       <p className={styles.sectionHint}>
         State the area of residence closest to these locations.
@@ -372,55 +350,149 @@ export function RegistrationForm() {
         ))}
       </div>
 
-      <div className={styles.sectionTitle}>
-        <span className={styles.sectionNumber}>5</span>
-        Confirmation
+      {/* ---------- Pickleball tournament: the gate for everything below ---------- */}
+
+      <SectionTitle number={tournamentSection}>Pickleball Tournament</SectionTitle>
+
+      <p className={styles.questionLabel}>
+        Are you interested in playing in the Pickleball Tournament? *
+      </p>
+
+      <p className={styles.sectionHint}>
+        Not playing? Say no and go straight to the Mahjong session below.
+      </p>
+
+      <div className={`${styles.options} ${styles.optionsTwo}`}>
+        {[
+          { value: "yes", label: "Yes, I want to play!" },
+          { value: "no", label: "No, Mahjong only." },
+        ].map((option) => {
+          const selected =
+            pickleballInterested !== null &&
+            (pickleballInterested ? "yes" : "no") === option.value;
+          return (
+            <label
+              key={option.value}
+              className={`${styles.option} ${selected ? styles.optionActive : ""}`}
+            >
+              <input
+                type="radio"
+                name="pickleballInterested"
+                value={option.value}
+                checked={selected}
+                onChange={() => {
+                  const yes = option.value === "yes";
+                  setPickleballInterested(yes);
+                  if (!yes) {
+                    // Drop the tournament answers so a change of mind can't
+                    // leave stale entry details on a Mahjong-only registration.
+                    setAgeCategory("");
+                    setSkillLevel("");
+                    setDeclaration(false);
+                    setPaymentFile(null);
+                  }
+                }}
+                required
+              />
+              {option.label}
+            </label>
+          );
+        })}
       </div>
 
-      <label className={`${styles.declaration} ${declaration ? styles.declarationChecked : ""}`}>
-        <input
-          type="checkbox"
-          name="declaration"
-          checked={declaration}
-          onChange={(e) => setDeclaration(e.target.checked)}
-          required
-        />
-        I confirm that the information provided above is accurate and I have selected the correct
-        age category and playing level.
-      </label>
+      {playsPickleball && (
+        <div className={styles.partnerSection}>
+          <SectionTitle number={ageSection}>Age Category</SectionTitle>
 
-      {/* ---------- Section 6 — Registration Fees ---------- */}
+          <p className={styles.sectionHint}>Choose only one option.</p>
 
-      <div className={styles.sectionTitle}>
-        <span className={styles.sectionNumber}>6</span>
-        Registration Fees
-      </div>
+          <div className={`${styles.options} ${styles.optionsTwo}`}>
+            {AGE_CATEGORIES.map((option) => (
+              <label
+                key={option.value}
+                className={`${styles.option} ${ageCategory === option.value ? styles.optionActive : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="ageCategory"
+                  value={option.value}
+                  checked={ageCategory === option.value}
+                  onChange={() => setAgeCategory(option.value)}
+                  required
+                />
+                {option.label}
+              </label>
+            ))}
+          </div>
 
-      <p className={styles.sectionHint}>The registration fee for the tournament is as follows:</p>
+          <SectionTitle number={levelSection}>Your Level of Playing Pickleball</SectionTitle>
 
-      <div className={styles.feeGrid}>
-        <div className={styles.feeCard}>
-          <strong>{REGISTRATION_FEE.amount}</strong>
-          <em>{REGISTRATION_FEE.note}</em>
+          <p className={styles.sectionHint}>Choose only one option.</p>
+
+          <div className={`${styles.options} ${styles.optionsThree}`}>
+            {SKILL_LEVELS.map((option) => (
+              <label
+                key={option.value}
+                className={`${styles.option} ${skillLevel === option.value ? styles.optionActive : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="skillLevel"
+                  value={option.value}
+                  checked={skillLevel === option.value}
+                  onChange={() => setSkillLevel(option.value)}
+                  required
+                />
+                <span>
+                  {option.label}
+                  <em className={styles.optionNote}>{option.note}</em>
+                </span>
+              </label>
+            ))}
+          </div>
+
+          <SectionTitle number={confirmationSection}>Confirmation</SectionTitle>
+
+          <label className={`${styles.declaration} ${declaration ? styles.declarationChecked : ""}`}>
+            <input
+              type="checkbox"
+              name="declaration"
+              checked={declaration}
+              onChange={(e) => setDeclaration(e.target.checked)}
+              required
+            />
+            I confirm that the information provided above is accurate and I have selected the correct
+            age category and playing level.
+          </label>
+
+          {/* ---------- Registration Fees ---------- */}
+
+          <SectionTitle number={feeSection}>Registration Fees</SectionTitle>
+
+          <p className={styles.sectionHint}>The registration fee for the tournament is as follows:</p>
+
+          <div className={styles.feeGrid}>
+            <div className={styles.feeCard}>
+              <strong>{REGISTRATION_FEE.amount}</strong>
+              <em>{REGISTRATION_FEE.note}</em>
+            </div>
+          </div>
+
+          <p className={styles.questionLabel}>Payment will be made through UPI.</p>
+
+          <UpiBlock
+            amountLabel="your registration fee"
+            fieldId="paymentScreenshot"
+            fieldLabel="Upload Payment Screenshot"
+            file={paymentFile}
+            onFileChange={setPaymentFile}
+          />
         </div>
-      </div>
+      )}
 
-      <p className={styles.questionLabel}>Payment will be made through UPI.</p>
+      {/* ---------- Mahjong Session ---------- */}
 
-      <UpiBlock
-        amountLabel="your registration fee"
-        fieldId="paymentScreenshot"
-        fieldLabel="Upload Payment Screenshot"
-        file={paymentFile}
-        onFileChange={setPaymentFile}
-      />
-
-      {/* ---------- Section 7 — Mahjong Session ---------- */}
-
-      <div className={styles.sectionTitle}>
-        <span className={styles.sectionNumber}>7</span>
-        Mahjong Session
-      </div>
+      <SectionTitle number={mahjongSection}>Mahjong Session</SectionTitle>
 
       <div className={styles.mahjongIntro}>
         <h3>Join us for a fun and engaging Mahjong session!</h3>

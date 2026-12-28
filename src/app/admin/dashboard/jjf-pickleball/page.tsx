@@ -47,6 +47,7 @@ export default async function AdminJjfPickleballPage() {
     }
   }
 
+  const playerCount = rows.filter((r) => r.pickleball_interested).length;
   const mahjongCount = rows.filter((r) => r.mahjong_interested).length;
 
   return (
@@ -55,7 +56,8 @@ export default async function AdminJjfPickleballPage() {
         JJF Pickleball Registrations
       </h1>
       <p className="mt-1 text-sm text-off-white/50">
-        {rows.length} players registered · {mahjongCount} interested in the Mahjong session
+        {rows.length} registrations · {playerCount} playing the tournament · {mahjongCount}{" "}
+        interested in the Mahjong session
       </p>
 
       <div className="mt-6">

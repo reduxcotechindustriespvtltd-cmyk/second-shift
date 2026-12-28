@@ -66,17 +66,6 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!AGE_CATEGORY_VALUES.includes(ageCategory)) {
-    return NextResponse.json({ error: "Please select your age category." }, { status: 400 });
-  }
-
-  if (!SKILL_LEVEL_VALUES.includes(skillLevel)) {
-    return NextResponse.json(
-      { error: "Please select your level of playing pickleball." },
-      { status: 400 },
-    );
-  }
-
   if (!RESIDENCE_AREA_VALUES.includes(residenceArea)) {
     return NextResponse.json(
       { error: "Please select your area of residence." },
@@ -84,29 +73,19 @@ export async function POST(request: Request) {
     );
   }
 
-  if (body.declaration !== true) {
-    return NextResponse.json(
-      { error: "Please confirm the registration declaration." },
-      { status: 400 },
-    );
-  }
+  // --- Pickleball tournament ---
+  // Mahjong-only registrants skip the tournament entirely, so none of the
+  // entry details below are collected for them.
 
-  // --- Section 6: tournament fee ---
-  // UPI is the only accepted method, so proof of payment is always required.
-
-  const paymentScreenshotPath = cleanScreenshotPath(body.paymentScreenshotPath, "tournament");
-
-  if (!paymentScreenshotPath) {
-    return NextResponse.json(
-      { error: "Please upload a screenshot of your UPI payment." },
-      { status: 400 },
-    );
-  }
-
-  // --- Section 7: Mahjong session ---
-
+  const pickleballInterested = body.pickleballInterested === true;
   const mahjongInterested = body.mahjongInterested === true;
-  const mahjongScreenshotPath = cleanScreenshotPath(body.mahjongScreenshotPath, "mahjong");
+
+  if (body.pickleballInterested !== true && body.pickleballInterested !== false) {
+    return NextResponse.json(
+      { error: "Please tell us whether you want to play in the pickleball tournament." },
+      { status: 400 },
+    );
+  }
 
   if (body.mahjongInterested !== true && body.mahjongInterested !== false) {
     return NextResponse.json(
@@ -114,6 +93,51 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+
+  if (!pickleballInterested && !mahjongInterested) {
+    return NextResponse.json(
+      {
+        error:
+          "Please pick at least one activity — the pickleball tournament, the Mahjong session, or both.",
+      },
+      { status: 400 },
+    );
+  }
+
+  // UPI is the only accepted method, so proof of payment is always required
+  // from anyone entering the tournament.
+  const paymentScreenshotPath = cleanScreenshotPath(body.paymentScreenshotPath, "tournament");
+
+  if (pickleballInterested) {
+    if (!AGE_CATEGORY_VALUES.includes(ageCategory)) {
+      return NextResponse.json({ error: "Please select your age category." }, { status: 400 });
+    }
+
+    if (!SKILL_LEVEL_VALUES.includes(skillLevel)) {
+      return NextResponse.json(
+        { error: "Please select your level of playing pickleball." },
+        { status: 400 },
+      );
+    }
+
+    if (body.declaration !== true) {
+      return NextResponse.json(
+        { error: "Please confirm the registration declaration." },
+        { status: 400 },
+      );
+    }
+
+    if (!paymentScreenshotPath) {
+      return NextResponse.json(
+        { error: "Please upload a screenshot of your UPI payment." },
+        { status: 400 },
+      );
+    }
+  }
+
+  // --- Mahjong session ---
+
+  const mahjongScreenshotPath = cleanScreenshotPath(body.mahjongScreenshotPath, "mahjong");
 
   if (mahjongInterested) {
     if (!mahjongScreenshotPath) {
@@ -136,12 +160,13 @@ export async function POST(request: Request) {
     full_name: fullName,
     phone,
     email: email || null,
-    age_category: ageCategory,
-    skill_level: skillLevel,
     residence_area: residenceArea,
-    declaration: true,
-    payment_method: "upi",
-    payment_screenshot_path: paymentScreenshotPath,
+    pickleball_interested: pickleballInterested,
+    age_category: pickleballInterested ? ageCategory : null,
+    skill_level: pickleballInterested ? skillLevel : null,
+    declaration: pickleballInterested,
+    payment_method: pickleballInterested ? "upi" : null,
+    payment_screenshot_path: pickleballInterested ? paymentScreenshotPath : null,
     mahjong_interested: mahjongInterested,
     mahjong_payment_method: mahjongInterested ? "upi" : null,
     mahjong_payment_screenshot_path: mahjongInterested ? mahjongScreenshotPath : null,

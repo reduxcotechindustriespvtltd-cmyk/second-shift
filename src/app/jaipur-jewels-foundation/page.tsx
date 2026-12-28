@@ -7,7 +7,7 @@ import styles from "./registration.module.css";
 export const metadata: Metadata = {
   title: { absolute: "Jaipur Jewels Foundation | Pickleball Tournament 2026" },
   description:
-    "Register for the Jaipur Jewels Foundation Pickleball Tournament — 26 & 27 December 2026. Singles, doubles and mixed doubles across two age categories.",
+    "Register for the Jaipur Jewels Foundation Pickleball Tournament — 26 & 27 December 2026. Enter the tournament, join the Mahjong session, or both.",
   alternates: { canonical: "/jaipur-jewels-foundation" },
   openGraph: {
     title: "Jaipur Jewels Foundation | Pickleball Tournament 2026",
@@ -56,8 +56,9 @@ export default function JaipurJewelsFoundationPage() {
           </div>
 
           <p>
-            Welcome to the Jaipur Jewels Foundation Pickleball Tournament. Register below by
-            selecting your age category and preferred playing category carefully.
+            Welcome to the Jaipur Jewels Foundation Pickleball Tournament, with a Mahjong
+            session running alongside it on both days. Register below for the tournament, the
+            Mahjong session, or both.
           </p>
         </div>
       </header>
@@ -78,8 +79,9 @@ export default function JaipurJewelsFoundationPage() {
               <h2>Player Registration</h2>
               <p>Please fill in the details below to confirm your entry.</p>
               <div className={styles.notice}>
-                Each participant can register for only <strong>one age category</strong> and{" "}
-                <strong>one playing category</strong>.
+                Playing the tournament? Each participant can register for only{" "}
+                <strong>one age category</strong>. Here only for Mahjong? Answer{" "}
+                <strong>No</strong> to the tournament question and go straight to it.
               </div>
             </div>
 
