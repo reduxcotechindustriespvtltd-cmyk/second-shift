@@ -18,9 +18,9 @@ type PlayerSlot = { fullName: string; employeeDigits: string };
 
 const EMPTY_SLOT: PlayerSlot = { fullName: "", employeeDigits: "" };
 
-/** One squad slot. Slots 1-2 are the compulsory female players, 3-7 are
- *  compulsory, and the rest are optional — the styling and the `required`
- *  attributes both follow from the slot number. */
+/** One squad slot. Slots 1-2 are the mandatory female players, the rest up to
+ *  MIN_PLAYERS are mandatory too, and the remainder are optional — the styling
+ *  and the `required` attributes both follow from the slot number. */
 function PlayerFields({
   playerNo,
   slot,
@@ -69,7 +69,7 @@ function PlayerFields({
           </svg>
         )}
         <span className={tagClass}>
-          {isFemale ? "Female · Compulsory" : isOptional ? "Optional" : "Compulsory"}
+          {isFemale ? "Female · Mandatory" : isOptional ? "Optional" : "Mandatory"}
         </span>
       </div>
 

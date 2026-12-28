@@ -14,7 +14,7 @@ export const EVENT = {
   venueCity: "Mumbai",
 } as const;
 
-/** Squad rules — 8 + 4. Slots 1-8 are compulsory, 9-12 are optional, and the
+/** Squad rules — 8 + 4. Slots 1-8 are mandatory, 9-12 are optional, and the
  *  first two slots are the two female players the league requires. */
 export const MIN_PLAYERS = 8;
 export const MAX_PLAYERS = 12;
@@ -39,15 +39,15 @@ export const REGISTRATION_GUIDELINES = [
   },
   {
     title: "Female players",
-    detail: `Minimum ${FEMALE_SLOTS} female players compulsory.`,
+    detail: `Minimum ${FEMALE_SLOTS} female players mandatory.`,
   },
   {
     title: "Eligibility",
     detail: "All players must be eligible Kotak employees.",
   },
   {
-    title: "Player",
-    detail: "One player can only play for one team.",
+    title: "Employee",
+    detail: "Employee cannot be repeated.",
   },
 ] as const;
 

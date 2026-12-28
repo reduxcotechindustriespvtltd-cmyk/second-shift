@@ -179,7 +179,7 @@ export default function KotakCricket2027Page() {
             <h2>Team Registration</h2>
             <p>Please fill in the details below to confirm your team&apos;s entry.</p>
             <div className={styles.notice}>
-              Players <strong>1 to {MIN_PLAYERS}</strong> are compulsory, and{" "}
+              Players <strong>1 to {MIN_PLAYERS}</strong> are mandatory, and{" "}
               <strong>Players 1 and 2 must be female</strong>. Players {MIN_PLAYERS + 1} to{" "}
               {MAX_PLAYERS} are optional. The captain must also be listed as one of the
               players below.
