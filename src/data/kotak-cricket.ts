@@ -14,10 +14,10 @@ export const EVENT = {
   venueCity: "Mumbai",
 } as const;
 
-/** Squad rules. Slots 1-7 are compulsory, 8-11 are optional, and the first two
- *  slots are the two female players the tournament requires. */
-export const MIN_PLAYERS = 7;
-export const MAX_PLAYERS = 11;
+/** Squad rules — 8 + 4. Slots 1-8 are compulsory, 9-12 are optional, and the
+ *  first two slots are the two female players the league requires. */
+export const MIN_PLAYERS = 8;
+export const MAX_PLAYERS = 12;
 export const FEMALE_SLOTS = 2;
 
 /** Employee IDs are `KMBL` followed immediately by the number — no space. The
@@ -46,14 +46,14 @@ export const REGISTRATION_GUIDELINES = [
     detail: "All players must be eligible Kotak employees.",
   },
   {
-    title: "Employee IDs",
-    detail: "Employee IDs cannot be repeated — across your team or any other.",
+    title: "Player",
+    detail: "One player can only play for one team.",
   },
 ] as const;
 
 /** The squad-size confirmation was dropped on 2026-12-27: the form already
- *  refuses to submit under seven players, so asking the captain to confirm it
- *  was asking twice. */
+ *  refuses to submit below the minimum squad, so asking the captain to confirm
+ *  it was asking twice. */
 export const TEAM_DECLARATIONS = [
   {
     value: "female",

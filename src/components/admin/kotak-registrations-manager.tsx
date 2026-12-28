@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Download, Search, Trash2, X } from "lucide-react";
-import { MIN_PLAYERS } from "@/data/kotak-cricket";
+import { MAX_PLAYERS, MIN_PLAYERS } from "@/data/kotak-cricket";
 
 export type KotakPlayer = {
   player_no: number;
@@ -116,7 +116,7 @@ export function KotakRegistrationsManager({
     const q = query.trim().toLowerCase();
     return registrations.filter((team) => {
       if (statusFilter !== "all" && team.status !== statusFilter) return false;
-      if (sizeFilter === "full" && team.squad_size < 11) return false;
+      if (sizeFilter === "full" && team.squad_size < MAX_PLAYERS) return false;
       if (sizeFilter === "minimum" && team.squad_size !== MIN_PLAYERS) return false;
       if (!q) return true;
       return (
@@ -186,7 +186,7 @@ export function KotakRegistrationsManager({
             All squad sizes
           </option>
           <option value="full" className="bg-jet">
-            Full squad (11)
+            Full squad ({MAX_PLAYERS})
           </option>
           <option value="minimum" className="bg-jet">
             Minimum squad ({MIN_PLAYERS})
@@ -255,7 +255,7 @@ export function KotakRegistrationsManager({
                   <td className="whitespace-nowrap px-4 py-3">{team.captain_phone}</td>
                   <td className="whitespace-nowrap px-4 py-3">
                     {team.squad_size} players
-                    {team.squad_size === 11 && (
+                    {team.squad_size === MAX_PLAYERS && (
                       <span className="ml-2 rounded-full bg-volt/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-volt">
                         Full
                       </span>
